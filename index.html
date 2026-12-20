@@ -598,7 +598,7 @@
               </div>
             </div>
           </div>
-          <div id="embed" class="hidden px-5 sm:px-6 pb-6"></div>
+          <div id="embed" class="hidden px-2 sm:px-3 pb-4"></div>
         </div>
         <p class="mt-4 text-xs text-pastel-400" data-i18n="demo.note"></p>
       </div>
@@ -884,7 +884,7 @@
         'demo.log': 'Nhật ký API trực tiếp',
         'demo.rate': 'Tốc độ truy vấn (req/s)',
         'demo.b429': 'Giả lập quá tải 429',
-        'demo.bopen': 'Mở bản demo thật',
+        'demo.bopen': 'Mở bản demo',
                 'demo.tab1': 'Demo 1 · Lớp bị hủy, gán giáo viên thay',
         'demo.tab2': 'Demo 2 · Lịch tuần ↔ Tìm giáo viên cố định',
         'demo.d1': 'Một lớp bị hủy sát giờ: công cụ kiểm tra Revenue và Income để chỉ nhận ca do học viên hủy thật, rồi gán giáo viên dạy thay trong dưới 1 giây.',
@@ -907,7 +907,7 @@
         'demo.g1': '🟥 Phụ huynh chỉ định giáo viên: học viên chỉ học đúng giáo viên đó, nên ô lịch bị khóa.',
         'demo.g2': '🟨 Học viên học linh hoạt: không đòi giáo viên cố định; hệ thống tự kiểm tra lịch các giáo viên đã dạy học viên gần đây rồi xếp giáo viên chưa gắn vào hồ sơ. Công cụ giữ lại nhưng cảnh báo.',
         'projects.tryDemo': 'Thử trên demo thật ↗',
-        'demo.bembed': '▶ Xem demo thật tự chạy',
+        'demo.bembed': '▶ Xem demo',
         'demo.note': 'Bản demo thật chạy trên Render gói miễn phí, lần mở đầu có thể mất khoảng một phút để khởi động.',
         'projects.desc': 'Các công cụ tự động hóa gọn nhẹ được xây dựng với sự hỗ trợ của AI nhằm giải quyết trực tiếp bài toán vận hành hằng ngày.',
         'projects.p1Badge': '< 1 giây · ~50 ca/tối',
@@ -1018,7 +1018,7 @@
         'demo.log': 'Live API trace',
         'demo.rate': 'Request rate (req/s)',
         'demo.b429': 'Simulate 429 overload',
-        'demo.bopen': 'Open the real demo',
+        'demo.bopen': 'Open the demo',
                 'demo.tab1': 'Demo 1 · A class is cancelled, substitute assigned',
         'demo.tab2': 'Demo 2 · Weekly calendar ↔ Fixed-teacher search',
         'demo.d1': 'A class is cancelled at short notice: the tool checks Revenue and Income to accept only genuine student cancellations, then assigns a substitute teacher in under 1 second.',
@@ -1041,7 +1041,7 @@
         'demo.g1': '🟥 Parent-requested teacher: the student studies only with that teacher, so the calendar slot is locked.',
         'demo.g2': '🟨 Flexible-learning student: does not ask for one fixed teacher; the system checks the calendars of teachers who recently taught the student, then arranges a teacher not yet on the profile. The tool keeps the slot but warns.',
         'projects.tryDemo': 'Try it on the live demo ↗',
-        'demo.bembed': '▶ Watch the real demo run itself',
+        'demo.bembed': '▶ Watch the demo',
         'demo.note': 'The real demo runs on Render’s free tier, so the first load can take about a minute to wake up.',
         'projects.desc': 'Lightweight AI-assisted automation tools built to solve real daily operational bottlenecks.',
         'projects.p1Badge': '< 1 sec · ~50/night',
@@ -1508,10 +1508,13 @@
   $('bpause').onclick=function(){paused=!paused;label()};
   var sl=window.setLanguage;window.setLanguage=function(l){sl(l);label();updateDemoLinks();if(mode==='fix')fixReset();var em=$('embed');if(em&&em.firstChild){try{em.firstChild.contentWindow.postMessage({type:'SET_LANG',lang:l},'*')}catch(e){}}};label();
   $('bopen').href=demoHref('radar');
-  $('bembed').onclick=function(){var e=$('embed'),tab=mode==='fix'?'finder':'radar';e.classList.remove('hidden');
-    if(!e.firstChild){var f=document.createElement('iframe');f.src=demoHref(tab,true);f.title='Ops Automation Studio';f.className='w-full h-[760px] rounded-xl border border-navy-700 bg-white';e.appendChild(f)}else if(e.dataset.tab!==tab){e.firstChild.src=demoHref(tab,true)}
+  $('bembed').onclick=function(){var e=$('embed'),tab=mode==='fix'?'finder':'radar';
+    if(window.innerWidth<900){window.open(demoHref(tab,true),'_blank','noopener');return}
+    e.classList.remove('hidden');
+    var H=Math.max(820,window.innerHeight-24)+'px';
+    if(!e.firstChild){var f=document.createElement('iframe');f.src=demoHref(tab,true);f.title='Ops Automation Studio';f.className='w-full rounded-xl border border-navy-700 bg-white';f.style.height=H;e.appendChild(f)}else{e.firstChild.style.height=H;if(e.dataset.tab!==tab)e.firstChild.src=demoHref(tab,true)}
     e.dataset.tab=tab;
-    e.scrollIntoView({behavior:'smooth',block:'nearest'})};
+    e.scrollIntoView({behavior:'smooth',block:'start'})};
   new IntersectionObserver(function(en){visible=en[0].isIntersecting},{threshold:.15}).observe($('demo'));
   var FX=[{n:'A',c:['ok','rd']},{n:'B',c:['ok','fl']},{n:'C',c:['bz','ok']},{n:'D',c:['ok','ok']}],
       CLS={ok:'ok',bz:'no',fl:'gh',rd:'rd'},SYM={ok:['Mở','Open'],bz:['Kín','Full'],fl:['Linh hoạt','Flexible'],rd:['Chỉ định','Parent']},
