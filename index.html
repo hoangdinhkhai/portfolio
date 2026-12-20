@@ -1507,6 +1507,11 @@
   function label(){$('bpause').textContent=paused?(vi()?'Chạy tiếp':'Resume'):(vi()?'Tạm dừng':'Pause')}
   $('bpause').onclick=function(){paused=!paused;label()};
   var sl=window.setLanguage;window.setLanguage=function(l){sl(l);label();updateDemoLinks();if(mode==='fix')fixReset();var em=$('embed');if(em&&em.firstChild){try{em.firstChild.contentWindow.postMessage({type:'SET_LANG',lang:l},'*')}catch(e){}}};label();
+  /* Link riêng theo ngôn ngữ: ?lang=vi hoặc ?lang=en (cũng nhận #en / #vi) */
+  (function(){var q=(location.search.match(/[?&]lang=(vi|en)/)||[])[1]||(location.hash.match(/^#(vi|en)$/)||[])[1];
+    if(q){window.setLanguage(q)}
+    var w=window.setLanguage;window.setLanguage=function(l){w(l);try{var u=new URL(location.href);u.searchParams.set('lang',l);history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}};
+  })();
   $('bopen').href=demoHref('radar');
   $('bembed').onclick=function(){var e=$('embed'),tab=mode==='fix'?'finder':'radar';
     if(window.innerWidth<900){window.open(demoHref(tab,true),'_blank','noopener');return}
