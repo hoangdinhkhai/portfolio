@@ -11,7 +11,7 @@ Class operations specialist (4+ years, online learning) who builds Python tools 
 
 | Tool | What it does | Result |
 |---|---|---|
-| Cancelled-class tracking and substitute-teacher assignment | Watches cancelled classes and teacher availability at the same time, accepts only genuine student cancellations by comparing revenue with teacher income, and sends the assignment right away. | From 10–15 minutes by hand to under 1 second, about 50 cancellations per peak evening. In daily use since 08/2025, shared with 5–6 colleagues. |
+| Cancelled-class tracking and substitute-teacher assignment | Watches cancelled classes and teacher availability at the same time, accepts only genuine student cancellations, and sends the assignment right away. | From about 10–15 minutes by hand to under 1 second, about 50 cancellations per peak evening. In use since 08/2025. |
 | Fixed multi-week teacher search | Scans several weeks of availability, checks real teaching history, removes teachers whose slot is locked by a parent-requested teacher for another student, keeps teachers with a flexible-learning student and warns you to check the profile, suggests up to 3 teachers to share a course, and slows its own requests to protect the system. | From about 15–45 minutes to about 5–10 minutes per student (estimate). |
 | Ops Automation Studio | A simulated class-management system that shows how the two tools above behave. | Runs in the browser with sample data only. |
 

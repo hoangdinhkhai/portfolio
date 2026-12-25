@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hoàng Đình Khải — Chuyên viên Vận hành & Cải tiến Quy trình</title>
+  <title>Hoàng Đình Khải | Chuyên viên Vận hành</title>
+  <meta name="description" content="Hơn 4 năm vận hành lớp học trực tuyến: xếp lịch, trực ca, xử lý khiếu nại cho 800+ học viên mỗi tháng. Tự xây công cụ Python với AI hỗ trợ." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://hoangdinhkhai.github.io/portfolio/" />
+  <meta property="og:title" content="Hoàng Đình Khải | Chuyên viên Vận hành" />
+  <meta property="og:description" content="Hơn 4 năm vận hành lớp học trực tuyến: xếp lịch, trực ca, xử lý khiếu nại cho 800+ học viên mỗi tháng." />
 
   <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,6 +28,18 @@
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
       overflow-x: hidden;
     }
+
+    /* Spacing utilities missing from the compiled CSS above */
+    .mt-2 { margin-top: .5rem; }
+    .pt-3 { padding-top: .75rem; }
+    .pt-5 { padding-top: 1.25rem; }
+    .py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+    .gap-x-5 { column-gap: 1.25rem; }
+    .gap-y-4 { row-gap: 1rem; }
+    .max-w-\[210px\] { max-width: 210px; }
+    .\!h-3 { height: .75rem !important; }
+    .\!w-3 { width: .75rem !important; }
+    @media (min-width: 640px) { .sm\:px-3 { padding-left: .75rem; padding-right: .75rem; } }
 
     /* Scroll reveal animation */
     .reveal {
@@ -129,10 +146,10 @@
         <!-- Desktop Navigation -->
         <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600" aria-label="Primary Navigation">
           <a href="#about" class="nav-link active hover:text-navy-900 transition-colors" data-nav="about" data-i18n="nav.about">Giới thiệu</a>
+          <a href="#experience" class="nav-link hover:text-navy-900 transition-colors" data-nav="experience" data-i18n="nav.experience">Kinh nghiệm</a>
           <a href="#skills" class="nav-link hover:text-navy-900 transition-colors" data-nav="skills" data-i18n="nav.skills">Kỹ năng</a>
           <a href="#projects" class="nav-link hover:text-navy-900 transition-colors" data-nav="projects" data-i18n="nav.projects">Dự án tiêu biểu</a>
           <a href="#demo" class="nav-link hover:text-navy-900 transition-colors" data-nav="demo" data-i18n="nav.demo">Sản phẩm demo</a>
-          <a href="#experience" class="nav-link hover:text-navy-900 transition-colors" data-nav="experience" data-i18n="nav.experience">Kinh nghiệm</a>
           <a href="#contact" class="nav-link hover:text-navy-900 transition-colors" data-nav="contact" data-i18n="nav.contact">Liên hệ</a>
         </nav>
 
@@ -165,10 +182,10 @@
     <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-pastel-200 px-4 pt-2 pb-4 shadow-soft">
       <div class="flex flex-col space-y-1 text-sm font-medium">
         <a href="#about" class="mobile-nav-link px-3 py-2.5 rounded-lg text-navy-900 hover:bg-pastel-50" data-i18n="nav.about">Giới thiệu</a>
+        <a href="#experience" class="mobile-nav-link px-3 py-2.5 rounded-lg text-slate-600 hover:bg-pastel-50 hover:text-navy-900" data-i18n="nav.experience">Kinh nghiệm</a>
         <a href="#skills" class="mobile-nav-link px-3 py-2.5 rounded-lg text-slate-600 hover:bg-pastel-50 hover:text-navy-900" data-i18n="nav.skills">Kỹ năng</a>
         <a href="#projects" class="mobile-nav-link px-3 py-2.5 rounded-lg text-slate-600 hover:bg-pastel-50 hover:text-navy-900" data-i18n="nav.projects">Dự án tiêu biểu</a>
         <a href="#demo" class="mobile-nav-link px-3 py-2.5 rounded-lg text-slate-600 hover:bg-pastel-50 hover:text-navy-900" data-i18n="nav.demo">Sản phẩm demo</a>
-        <a href="#experience" class="mobile-nav-link px-3 py-2.5 rounded-lg text-slate-600 hover:bg-pastel-50 hover:text-navy-900" data-i18n="nav.experience">Kinh nghiệm</a>
         <a href="#contact" class="mobile-nav-link px-3 py-2.5 rounded-lg text-slate-600 hover:bg-pastel-50 hover:text-navy-900" data-i18n="nav.contact">Liên hệ</a>
       </div>
     </div>
@@ -188,7 +205,7 @@
             <!-- Status Tag -->
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pastel-200/70 border border-pastel-300/70 text-navy-800 text-xs font-semibold tracking-wide">
               <span class="w-2 h-2 rounded-full bg-navy-800 animate-pulse"></span>
-              <span data-i18n="hero.tag">Vận hành &amp; Tự động hóa bằng AI</span>
+              <span data-i18n="hero.tag">Vận hành · Điều phối · Tự động hóa bằng AI</span>
             </div>
 
             <!-- Name & Title -->
@@ -196,20 +213,16 @@
               <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-navy-900 leading-[1.12]">
                 Hoàng Đình Khải
               </h1>
-              <p class="text-lg sm:text-xl font-semibold text-navy-700" data-i18n="hero.role">
-                Chuyên viên Vận hành &amp; Cải tiến Quy trình
-              </p>
+              <p class="text-lg sm:text-xl font-semibold text-navy-700" data-i18n="hero.role">Chuyên viên Vận hành | Điều phối &amp; Cải tiến quy trình</p>
             </div>
 
             <!-- Summary -->
-            <p class="text-slate-600 text-base leading-relaxed max-w-2xl" data-i18n="hero.summary">
-              Hơn 4 năm kinh nghiệm vận hành và điều phối hệ thống lớp học trực tuyến quy mô lớn. Thế mạnh phân tích điểm nghẽn quy trình, thiết lập quy tắc kiểm soát sai sót nghiệp vụ và chủ động ứng dụng AI xây dựng các công cụ hỗ trợ tác nghiệp gọn nhẹ, giảm mạnh thời gian xử lý thủ công và nâng cao độ chính xác trong ca trực. Định hướng phát triển theo hướng Vận hành &amp; Tự động hóa bằng AI tại môi trường năng động, ưu tiên hiệu quả thực tế.
-            </p>
+            <p class="text-slate-600 text-base leading-relaxed max-w-2xl" data-i18n="hero.summary">Hơn 4 năm vận hành lớp học trực tuyến: xếp lịch, phân bổ giáo viên, trực ca và xử lý khiếu nại cho 800+ học viên mỗi tháng. Quen với khối lượng lớn, áp lực giờ cao điểm và phối hợp nhiều bộ phận cùng lúc. Chủ động tìm khâu làm tay mất thời gian, rồi dùng AI và Python để rút ngắn.</p>
 
             <!-- CTA Buttons -->
             <div class="flex flex-wrap items-center gap-3.5 pt-2">
               <a href="#projects" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-navy-900 text-white text-sm font-semibold shadow-soft hover:bg-navy-800 transition-all hover:-translate-y-0.5">
-                <span data-i18n="hero.ctaProjects">Xem Dự án tiêu biểu</span>
+                <span data-i18n="hero.ctaProjects">Xem công cụ đã xây dựng</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
@@ -226,12 +239,10 @@
               <!-- Card Header -->
               <div class="flex items-center justify-between pb-4 mb-5 border-b border-pastel-100">
                 <div>
-                  <h2 class="text-sm font-bold text-navy-900 uppercase tracking-wider" data-i18n="impact.title">Hiệu suất Vận hành</h2>
-                  <p class="text-xs text-slate-500 mt-0.5" data-i18n="impact.subtitle">Chỉ số thực tế trong ca trực</p>
+                  <h2 class="text-sm font-bold text-navy-900 uppercase tracking-wider" data-i18n="impact.title">Công việc qua con số</h2>
+                  <p class="text-xs text-slate-500 mt-0.5" data-i18n="impact.subtitle">Số liệu từ ca trực, thời gian làm tay là ước tính</p>
                 </div>
-                <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-pastel-sky text-navy-800 font-mono text-[11px] font-semibold" data-i18n="impact.badge">
-                  Tổng hợp từ công việc
-                </span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-pastel-sky text-navy-800 font-mono text-[11px] font-semibold" data-i18n="impact.badge">Tổng hợp từ công việc</span>
               </div>
 
               <!-- 4 KPI Grid -->
@@ -242,22 +253,20 @@
                     800+
                   </div>
                   <div class="text-[11px] font-semibold text-navy-700 font-mono mb-1" data-i18n="impact.unitMonth">/ tháng</div>
-                  <p class="text-xs text-slate-600 leading-snug" data-i18n="impact.kpi1">Học viên được phụ trách xếp lịch &amp; chăm sóc</p>
+                  <p class="text-xs text-slate-600 leading-snug" data-i18n="impact.kpi1">Học viên được xếp lịch và hỗ trợ</p>
                 </div>
 
                 <!-- KPI 2 -->
                 <div class="p-3.5 rounded-xl bg-pastel-50 border border-pastel-200/70">
-                  <div class="font-mono text-2xl font-bold text-navy-900">
-                    7.000+
-                  </div>
+                  <div class="font-mono text-2xl font-bold text-navy-900" data-i18n="impact.kpi2Val">7.000+</div>
                   <div class="text-[11px] font-semibold text-navy-700 font-mono mb-1" data-i18n="impact.unitMonth">/ tháng</div>
-                  <p class="text-xs text-slate-600 leading-snug" data-i18n="impact.kpi2">Lượt đặt lịch (~1.600 booking/tuần)</p>
+                  <p class="text-xs text-slate-600 leading-snug" data-i18n="impact.kpi2">Lượt đặt lịch (~1.600 lượt/tuần)</p>
                 </div>
 
                 <!-- KPI 3 -->
                 <div class="p-3.5 rounded-xl bg-pastel-50 border border-pastel-200/70">
                   <div class="font-mono text-2xl font-bold text-navy-900" data-i18n="impact.kpi3Val">&lt; 1 giây</div>
-                  <div class="text-[11px] font-semibold text-navy-700 font-mono mb-1" data-i18n="impact.kpi3Sub">vs 10–15 phút</div>
+                  <div class="text-[11px] font-semibold text-navy-700 font-mono mb-1" data-i18n="impact.kpi3Sub">làm tay: 10–15 phút</div>
                   <p class="text-xs text-slate-600 leading-snug" data-i18n="impact.kpi3">Phát hiện ca hủy &amp; gửi lệnh gán GV dạy thay</p>
                 </div>
 
@@ -267,15 +276,15 @@
                     ~50
                   </div>
                   <div class="text-[11px] font-semibold text-navy-700 font-mono mb-1" data-i18n="impact.unitNight">ca / tối</div>
-                  <p class="text-xs text-slate-600 leading-snug" data-i18n="impact.kpi4">Ca hủy giờ cao điểm được công cụ xử lý</p>
+                  <p class="text-xs text-slate-600 leading-snug" data-i18n="impact.kpi4">Ca hủy theo dõi mỗi tối cao điểm</p>
                 </div>
               </div>
 
               <!-- Visual Comparison Bar: Manual vs Automated -->
               <div class="p-4 rounded-xl bg-white border border-pastel-200 space-y-3">
                 <div class="flex items-center justify-between text-xs font-semibold text-navy-900">
-                  <span data-i18n="impact.compTitle">Thời gian xử lý ca hủy giờ cao điểm</span>
-                  <span class="font-mono text-navy-700 bg-pastel-200/70 px-2 py-0.5 rounded-md" data-i18n="impact.faster">nhanh hơn ~99%</span>
+                  <span data-i18n="impact.compTitle">Phát hiện ca hủy và gửi lệnh gán</span>
+                  <span class="font-mono text-navy-700 bg-pastel-200/70 px-2 py-0.5 rounded-md" data-i18n="impact.faster">ước tính</span>
                 </div>
 
                 <!-- Manual Bar -->
@@ -307,20 +316,83 @@
       </div>
     </section>
 
+    <!-- ==================== SECTION 4: WORK EXPERIENCE ==================== -->
+    <section id="experience" class="py-20 bg-pastel-50 border-y border-pastel-200/70">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Section Header -->
+        <div class="max-w-2xl mb-12 reveal">
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-navy-700 bg-pastel-200/70 px-3 py-1 rounded-full" data-i18n="exp.eyebrow">Hành trình nghề nghiệp</span>
+          <h2 class="mt-3 text-3xl font-extrabold text-navy-900 tracking-tight" data-i18n="exp.title">Kinh nghiệm làm việc</h2>
+        </div>
+
+        <!-- Vertical Timeline -->
+        <div class="relative pl-6 sm:pl-10 border-l-2 border-pastel-300 space-y-8 reveal">
+          <!-- Timeline Dot -->
+          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-navy-900 ring-4 ring-pastel-200"></span>
+
+          <div class="bg-white rounded-2xl border border-pastel-200 p-6 sm:p-8 shadow-soft">
+            <!-- Role Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-pastel-100">
+              <div>
+                <h3 class="text-xl font-bold text-navy-900" data-i18n="exp.role">
+                  Chuyên viên Vận hành Lớp học &amp; Chăm sóc Học viên
+                </h3>
+                <p class="text-sm font-semibold text-navy-700 mt-1" data-i18n="exp.company">Kyna English (dạy tiếng Anh trực tuyến)</p>
+              </div>
+              <span class="inline-flex items-center self-start sm:self-center px-3 py-1 rounded-lg bg-pastel-100 text-navy-900 font-mono text-xs font-semibold">
+                05/2022 – 12/2026
+              </span>
+            </div>
+
+            <!-- 4 Key Contributions -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <!-- Item 1 -->
+              <div class="p-4 rounded-xl bg-pastel-50/70 border border-pastel-200/60">
+                <h4 class="text-sm font-bold text-navy-900 mb-1.5" data-i18n="exp.c1Title">1. Điều phối vận hành quy mô lớn</h4>
+                <p class="text-sm text-slate-600 leading-relaxed" data-i18n="exp.c1Desc">
+                  Phụ trách sắp xếp lịch học và phân bổ giáo viên cho 800+ học viên/tháng tương ứng 7.000+ lượt đặt lịch/tháng (~1.600 booking/tuần), đảm bảo lớp học diễn ra đúng tiến độ.
+                </p>
+              </div>
+
+              <!-- Item 2 -->
+              <div class="p-4 rounded-xl bg-pastel-50/70 border border-pastel-200/60">
+                <h4 class="text-sm font-bold text-navy-900 mb-1.5" data-i18n="exp.c2Title">2. Cải tiến quy trình &amp; tối ưu thời gian tác nghiệp</h4>
+                <p class="text-sm text-slate-600 leading-relaxed" data-i18n="exp.c2Desc">
+                  Rà soát các khâu tra cứu lịch trống và đối chiếu dữ liệu thủ công lặp lại trong ca trực; thiết kế quy trình mới và ứng dụng AI viết công cụ Python/Web phục vụ điều phối trực tiếp, rút ngắn thời gian xử lý ca hủy giờ cao điểm và xếp lịch cố định nhiều tuần.
+                </p>
+              </div>
+
+              <!-- Item 3 -->
+              <div class="p-4 rounded-xl bg-pastel-50/70 border border-pastel-200/60">
+                <h4 class="text-sm font-bold text-navy-900 mb-1.5" data-i18n="exp.c3Title">3. Kiểm soát quy tắc nghiệp vụ &amp; ngăn ngừa sai sót</h4>
+                <p class="text-sm text-slate-600 leading-relaxed" data-i18n="exp.c3Desc">Đặt quy tắc kiểm tra trước khi gán giáo viên dạy thay, chỉ nhận ca do học viên hủy, loại ca do nhân viên hoặc giáo viên hủy.</p>
+              </div>
+
+              <!-- Item 4 -->
+              <div class="p-4 rounded-xl bg-pastel-50/70 border border-pastel-200/60">
+                <h4 class="text-sm font-bold text-navy-900 mb-1.5" data-i18n="exp.c4Title">4. Chăm sóc học viên &amp; Xử lý sự cố ca trực</h4>
+                <p class="text-sm text-slate-600 leading-relaxed" data-i18n="exp.c4Desc">
+                  Tiếp nhận, giải quyết khiếu nại của học viên và phối hợp nhanh với các bộ phận liên quan để xử lý tình huống phát sinh trong giờ học.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== SECTION 2: SKILLS, EDUCATION & LANGUAGES ==================== -->
-    <section id="skills" class="py-20 bg-pastel-50 border-y border-pastel-200/70">
+    <section id="skills" class="py-20 bg-white">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Section Header -->
         <div class="max-w-2xl mb-12 reveal">
           <span class="font-mono text-xs font-semibold uppercase tracking-widest text-navy-700 bg-pastel-200/70 px-3 py-1 rounded-full" data-i18n="skills.eyebrow">Năng lực cốt lõi</span>
           <h2 class="mt-3 text-3xl font-extrabold text-navy-900 tracking-tight" data-i18n="skills.title">Kỹ năng &amp; Nền tảng</h2>
-          <p class="mt-2.5 text-slate-600 text-sm sm:text-base" data-i18n="skills.desc">
-            Kết hợp tư duy vận hành hệ thống thực tế, hiểu biết luồng dữ liệu kỹ thuật và khả năng ứng dụng AI để tạo ra giải pháp tối ưu tức thì.
-          </p>
+          <p class="mt-2.5 text-slate-600 text-sm sm:text-base" data-i18n="skills.desc">Những việc mình làm hằng ngày trong ca trực và công cụ mình dùng để làm nhanh hơn.</p>
         </div>
 
-        <!-- 3 Skill Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- 4 Skill Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           <!-- Skill 1 -->
           <div class="bg-white rounded-2xl border border-pastel-200 p-6 shadow-soft hover:shadow-card transition-all reveal">
             <div class="w-11 h-11 rounded-xl bg-pastel-200/70 text-navy-900 flex items-center justify-center mb-5">
@@ -332,7 +404,7 @@
             <ul class="space-y-2 text-sm text-slate-600">
               <li class="flex items-start gap-2">
                 <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-navy-700 shrink-0"></span>
-                <span data-i18n="skills.s1i1">Điều phối lịch trình quy mô lớn</span>
+                <span data-i18n="skills.s1i1">Xếp lịch, điều phối ca với khối lượng lớn</span>
               </li>
               <li class="flex items-start gap-2">
                 <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-navy-700 shrink-0"></span>
@@ -344,7 +416,31 @@
               </li>
               <li class="flex items-start gap-2">
                 <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-navy-700 shrink-0"></span>
-                <span data-i18n="skills.s1i4">Xử lý sự cố ca trực &amp; phối hợp liên bộ phận</span>
+                <span data-i18n="skills.s1i4">Xử lý sự cố và phối hợp liên bộ phận</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Skill: Customer care -->
+          <div class="bg-white rounded-2xl border border-pastel-200 p-6 shadow-soft hover:shadow-card transition-all reveal">
+            <div class="w-11 h-11 rounded-xl bg-pastel-200/70 text-navy-900 flex items-center justify-center mb-5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-navy-900 mb-3" data-i18n="skills.s4Title">Chăm sóc khách hàng</h3>
+            <ul class="space-y-2 text-sm text-slate-600">
+              <li class="flex items-start gap-2">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-navy-700 shrink-0"></span>
+                <span data-i18n="skills.s4i1">Tiếp nhận và giải quyết khiếu nại</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-navy-700 shrink-0"></span>
+                <span data-i18n="skills.s4i2">Hỗ trợ học viên khi có sự cố trong giờ học</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-navy-700 shrink-0"></span>
+                <span data-i18n="skills.s4i3">Phối hợp các bộ phận liên quan để xử lý</span>
               </li>
             </ul>
           </div>
@@ -356,17 +452,17 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
               </svg>
             </div>
-            <h3 class="text-lg font-bold text-navy-900 mb-3" data-i18n="skills.s2Title">Dữ liệu &amp; Công cụ hỗ trợ</h3>
-            <p class="text-sm text-slate-600 mb-4 leading-relaxed" data-i18n="skills.s2Desc">
-              Hiểu rõ luồng dữ liệu hệ thống (HTTP/JSON) và ứng dụng linh hoạt các công cụ phân tích, tự động hóa tác nghiệp.
-            </p>
+            <h3 class="text-lg font-bold text-navy-900 mb-3" data-i18n="skills.s2Title">Công cụ &amp; Dữ liệu</h3>
+            <p class="text-sm text-slate-600 mb-4 leading-relaxed" data-i18n="skills.s2Desc">SQL và n8n ở mức cơ bản, Python và API có AI hỗ trợ.</p>
             <div class="flex flex-wrap gap-2">
-              <span class="px-2.5 py-1 rounded-lg bg-pastel-50 border border-pastel-200 font-mono text-xs font-medium text-navy-800">Python</span>
-              <span class="px-2.5 py-1 rounded-lg bg-pastel-50 border border-pastel-200 font-mono text-xs font-medium text-navy-800">HTTP / JSON</span>
-              <span class="px-2.5 py-1 rounded-lg bg-pastel-50 border border-pastel-200 font-mono text-xs font-medium text-navy-800">REST API</span>
-              <span class="px-2.5 py-1 rounded-lg bg-pastel-50 border border-pastel-200 font-mono text-xs font-medium text-navy-800">SQL (Basic)</span>
-              <span class="px-2.5 py-1 rounded-lg bg-pastel-50 border border-pastel-200 font-mono text-xs font-medium text-navy-800">Google Sheets</span>
               <span class="px-2.5 py-1 rounded-lg bg-pastel-50 border border-pastel-200 font-mono text-xs font-medium text-navy-800">Excel</span>
+              <span class="px-2.5 py-1 rounded-lg bg-pastel-50 border border-pastel-200 font-mono text-xs font-medium text-navy-800">Google Sheets</span>
+              <span class="px-2.5 py-1 rounded-lg bg-pastel-50 border border-pastel-200 font-mono text-xs font-medium text-navy-800">Cursor</span>
+              <span class="px-2.5 py-1 rounded-lg bg-pastel-50 border border-pastel-200 font-mono text-xs font-medium text-navy-800">Canva</span>
+              <span class="px-2.5 py-1 rounded-lg bg-pastel-50 border border-pastel-200 font-mono text-xs font-medium text-navy-800">SQL</span>
+              <span class="px-2.5 py-1 rounded-lg bg-pastel-50 border border-pastel-200 font-mono text-xs font-medium text-navy-800">n8n</span>
+              <span class="px-2.5 py-1 rounded-lg bg-pastel-50 border border-pastel-200 font-mono text-xs font-medium text-navy-800">Python</span>
+              <span class="px-2.5 py-1 rounded-lg bg-pastel-50 border border-pastel-200 font-mono text-xs font-medium text-navy-800">API</span>
             </div>
           </div>
 
@@ -378,9 +474,7 @@
               </svg>
             </div>
             <h3 class="text-lg font-bold text-navy-900 mb-3" data-i18n="skills.s3Title">Ứng dụng AI trong công việc</h3>
-            <p class="text-sm text-slate-600 mb-4 leading-relaxed" data-i18n="skills.s3Desc">
-              Am hiểu và sử dụng đa dạng các mô hình AI hiện đại để trực tiếp xây dựng công cụ hỗ trợ tác nghiệp &amp; tối ưu quy trình.
-            </p>
+            <p class="text-sm text-slate-600 mb-4 leading-relaxed" data-i18n="skills.s3Desc">Dùng AI để viết công cụ hỗ trợ ca trực và rút ngắn thao tác làm tay.</p>
             <div class="flex flex-wrap gap-2">
               <span class="px-2.5 py-1 rounded-lg bg-pastel-sky border border-pastel-300/60 font-mono text-xs font-semibold text-navy-900">Gemini</span>
               <span class="px-2.5 py-1 rounded-lg bg-pastel-sky border border-pastel-300/60 font-mono text-xs font-semibold text-navy-900">Claude</span>
@@ -422,7 +516,7 @@
               <h3 class="text-base font-bold text-navy-900" data-i18n="lang.title">Ngoại ngữ</h3>
               <div class="text-sm">
                 <span class="font-semibold text-navy-800" data-i18n="lang.enLabel">Tiếng Anh:</span>
-                <span class="text-slate-600" data-i18n="lang.enDesc"> Đọc hiểu tốt tài liệu kỹ thuật, hướng dẫn hệ thống &amp; giao tiếp công việc hiệu quả qua Email/Chat.</span>
+                <span class="text-slate-600" data-i18n="lang.enDesc"> Đọc hiểu tài liệu, trao đổi công việc qua email và chat.</span>
               </div>
               <div class="text-sm">
                 <span class="font-semibold text-navy-800" data-i18n="lang.viLabel">Tiếng Việt:</span>
@@ -435,11 +529,11 @@
     </section>
 
     <!-- ==================== SECTION 3: FEATURED PROJECTS ==================== -->
-    <section id="projects" class="py-20 bg-white">
+    <section id="projects" class="py-20 bg-pastel-50 border-y border-pastel-200/70">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Section Header -->
         <div class="max-w-2xl mb-12 reveal">
-          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-navy-700 bg-pastel-200/70 px-3 py-1 rounded-full" data-i18n="projects.eyebrow">Case Studies &amp; Công cụ</span>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-navy-700 bg-pastel-200/70 px-3 py-1 rounded-full" data-i18n="projects.eyebrow">Công cụ tự xây dựng</span>
           <h2 class="mt-3 text-3xl font-extrabold text-navy-900 tracking-tight" data-i18n="projects.title">Dự án tiêu biểu</h2>
           <p class="mt-2.5 text-slate-600 text-sm sm:text-base" data-i18n="projects.desc">
             Các công cụ tự động hóa gọn nhẹ được xây dựng với sự hỗ trợ của AI nhằm giải quyết trực tiếp bài toán vận hành hằng ngày.
@@ -463,15 +557,13 @@
                 Công cụ tự động tìm giáo viên dạy thay khi lớp bị hủy
               </h3>
 
-              <p class="text-sm text-slate-600 leading-relaxed mb-4" data-i18n="projects.p1Summary">
-                Theo dõi song song danh sách ca hủy và lịch trống của giáo viên, áp dụng quy tắc đối chiếu Doanh thu (Revenue) vs Thu nhập GV (Income) để chỉ bắt ca do học viên hủy và bỏ qua ca do nhân viên hoặc GV hủy.
-              </p>
+              <p class="text-sm text-slate-600 leading-relaxed mb-4" data-i18n="projects.p1Summary">Khi một lớp bị hủy sát giờ, công cụ tự tìm và gửi lệnh gán giáo viên dạy thay trong dưới 1 giây, thay vì khoảng 10–15 phút làm tay. Công cụ chỉ nhận ca do học viên hủy, bỏ qua ca do nhân viên hoặc giáo viên hủy.</p>
 
               <!-- Tech Tags -->
               <div class="flex flex-wrap gap-1.5 mb-5">
                 <span class="px-2 py-0.5 rounded-md bg-pastel-50 border border-pastel-200 font-mono text-[11px] text-navy-800">Python</span>
                 <span class="px-2 py-0.5 rounded-md bg-pastel-50 border border-pastel-200 font-mono text-[11px] text-navy-800">HTTP/JSON</span>
-                <span class="px-2 py-0.5 rounded-md bg-pastel-50 border border-pastel-200 font-mono text-[11px] text-navy-800">AI-Assisted Dev</span>
+                <span class="px-2 py-0.5 rounded-md bg-pastel-50 border border-pastel-200 font-mono text-[11px] text-navy-800" data-i18n="projects.tagAi">AI hỗ trợ viết code</span>
               </div>
             </div>
 
@@ -506,8 +598,8 @@
               <div class="flex flex-wrap gap-1.5 mb-5">
                 <span class="px-2 py-0.5 rounded-md bg-pastel-50 border border-pastel-200 font-mono text-[11px] text-navy-800">Python</span>
                 <span class="px-2 py-0.5 rounded-md bg-pastel-50 border border-pastel-200 font-mono text-[11px] text-navy-800">Web UI</span>
-                <span class="px-2 py-0.5 rounded-md bg-pastel-50 border border-pastel-200 font-mono text-[11px] text-navy-800">Adaptive Rate Limiter</span>
-                <span class="px-2 py-0.5 rounded-md bg-pastel-50 border border-pastel-200 font-mono text-[11px] text-navy-800">Greedy Set-Cover</span>
+                <span class="px-2 py-0.5 rounded-md bg-pastel-50 border border-pastel-200 font-mono text-[11px] text-navy-800" data-i18n="projects.tagSlow">Tự giảm tốc truy vấn</span>
+                <span class="px-2 py-0.5 rounded-md bg-pastel-50 border border-pastel-200 font-mono text-[11px] text-navy-800" data-i18n="projects.tagCombo">Ghép tối đa 3 giáo viên</span>
               </div>
             </div>
 
@@ -545,7 +637,7 @@
             <button id="tab-sub" type="button" role="tab" aria-selected="true" class="px-4 py-2 rounded-lg text-sm font-semibold border border-navy-700 bg-white text-navy-900 transition-colors" data-i18n="demo.tab1"></button>
             <button id="tab-fix" type="button" role="tab" aria-selected="false" class="px-4 py-2 rounded-lg text-sm font-semibold border border-navy-700 text-pastel-200 hover:bg-white/10 transition-colors" data-i18n="demo.tab2"></button>
           </div>
-          <p id="d-sub" class="px-5 sm:px-6 pt-3 text-sm text-pastel-300" data-i18n="demo.d1"></p>
+          <p id="d-sub" class="px-5 sm:px-6 pt-3 text-sm text-pastel-300" data-i18n="demo.d1">Một lớp bị hủy sát giờ: công cụ kiểm tra ai là người hủy, chỉ nhận ca do học viên hủy, rồi gán giáo viên dạy thay trong dưới 1 giây.</p>
           <p id="d-fix" class="hidden px-5 sm:px-6 pt-3 text-sm text-pastel-300" data-i18n="demo.d2"></p>
           <div class="grid lg:grid-cols-2 gap-6 p-5 sm:p-6">
             <div>
@@ -601,73 +693,6 @@
           <div id="embed" class="hidden px-2 sm:px-3 pb-4"></div>
         </div>
         <p class="mt-4 text-xs text-pastel-400" data-i18n="demo.note"></p>
-      </div>
-    </section>
-
-    <!-- ==================== SECTION 4: WORK EXPERIENCE ==================== -->
-    <section id="experience" class="py-20 bg-pastel-50 border-y border-pastel-200/70">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Section Header -->
-        <div class="max-w-2xl mb-12 reveal">
-          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-navy-700 bg-pastel-200/70 px-3 py-1 rounded-full" data-i18n="exp.eyebrow">Hành trình nghề nghiệp</span>
-          <h2 class="mt-3 text-3xl font-extrabold text-navy-900 tracking-tight" data-i18n="exp.title">Kinh nghiệm làm việc</h2>
-        </div>
-
-        <!-- Vertical Timeline -->
-        <div class="relative pl-6 sm:pl-10 border-l-2 border-pastel-300 space-y-8 reveal">
-          <!-- Timeline Dot -->
-          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-navy-900 ring-4 ring-pastel-200"></span>
-
-          <div class="bg-white rounded-2xl border border-pastel-200 p-6 sm:p-8 shadow-soft">
-            <!-- Role Header -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-pastel-100">
-              <div>
-                <h3 class="text-xl font-bold text-navy-900" data-i18n="exp.role">
-                  Chuyên viên Vận hành Lớp học &amp; Chăm sóc Học viên
-                </h3>
-                <p class="text-sm font-semibold text-navy-700 mt-1" data-i18n="exp.company">Trung tâm tiếng Anh trực tuyến</p>
-              </div>
-              <span class="inline-flex items-center self-start sm:self-center px-3 py-1 rounded-lg bg-pastel-100 text-navy-900 font-mono text-xs font-semibold">
-                05/2022 – 12/2026
-              </span>
-            </div>
-
-            <!-- 4 Key Contributions -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <!-- Item 1 -->
-              <div class="p-4 rounded-xl bg-pastel-50/70 border border-pastel-200/60">
-                <h4 class="text-sm font-bold text-navy-900 mb-1.5" data-i18n="exp.c1Title">1. Điều phối vận hành quy mô lớn</h4>
-                <p class="text-sm text-slate-600 leading-relaxed" data-i18n="exp.c1Desc">
-                  Phụ trách sắp xếp lịch học và phân bổ giáo viên cho 800+ học viên/tháng tương ứng 7.000+ lượt đặt lịch/tháng (~1.600 booking/tuần), đảm bảo lớp học diễn ra đúng tiến độ.
-                </p>
-              </div>
-
-              <!-- Item 2 -->
-              <div class="p-4 rounded-xl bg-pastel-50/70 border border-pastel-200/60">
-                <h4 class="text-sm font-bold text-navy-900 mb-1.5" data-i18n="exp.c2Title">2. Cải tiến quy trình &amp; tối ưu thời gian tác nghiệp</h4>
-                <p class="text-sm text-slate-600 leading-relaxed" data-i18n="exp.c2Desc">
-                  Rà soát các khâu tra cứu lịch trống và đối chiếu dữ liệu thủ công lặp lại trong ca trực; thiết kế quy trình mới và ứng dụng AI viết công cụ Python/Web phục vụ điều phối trực tiếp, rút ngắn thời gian xử lý ca hủy giờ cao điểm và xếp lịch cố định nhiều tuần.
-                </p>
-              </div>
-
-              <!-- Item 3 -->
-              <div class="p-4 rounded-xl bg-pastel-50/70 border border-pastel-200/60">
-                <h4 class="text-sm font-bold text-navy-900 mb-1.5" data-i18n="exp.c3Title">3. Kiểm soát quy tắc nghiệp vụ &amp; ngăn ngừa sai sót</h4>
-                <p class="text-sm text-slate-600 leading-relaxed" data-i18n="exp.c3Desc">
-                  Xây dựng bộ quy tắc đối chiếu dữ liệu doanh thu với thu nhập giáo viên để đảm bảo gán giáo viên dạy thay cho ca hủy đúng quy định.
-                </p>
-              </div>
-
-              <!-- Item 4 -->
-              <div class="p-4 rounded-xl bg-pastel-50/70 border border-pastel-200/60">
-                <h4 class="text-sm font-bold text-navy-900 mb-1.5" data-i18n="exp.c4Title">4. Chăm sóc học viên &amp; Xử lý sự cố ca trực</h4>
-                <p class="text-sm text-slate-600 leading-relaxed" data-i18n="exp.c4Desc">
-                  Tiếp nhận, giải quyết khiếu nại của học viên và phối hợp nhanh với các bộ phận liên quan để xử lý tình huống phát sinh trong giờ học.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -770,9 +795,7 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="text-center sm:text-left">
         <div class="text-base font-bold text-white">Hoàng Đình Khải</div>
-        <p class="text-xs text-pastel-300/80 mt-0.5" data-i18n="footer.copy">
-          © 2026 Hoàng Đình Khải · Chuyên viên Vận hành &amp; Cải tiến Quy trình
-        </p>
+        <p class="text-xs text-pastel-300/80 mt-0.5" data-i18n="footer.copy">© 2026 Hoàng Đình Khải · Chuyên viên Vận hành</p>
       </div>
       <a href="#about" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs font-semibold text-white transition-colors">
         <span data-i18n="footer.top">Lên đầu trang</span>
@@ -825,48 +848,53 @@
         'nav.projects': 'Dự án tiêu biểu',
         'nav.experience': 'Kinh nghiệm',
         'nav.contact': 'Liên hệ',
-        'hero.tag': 'Vận hành & Tự động hóa bằng AI',
-        'hero.role': 'Chuyên viên Vận hành & Cải tiến Quy trình',
-        'hero.summary': 'Hơn 4 năm kinh nghiệm vận hành và điều phối hệ thống lớp học trực tuyến quy mô lớn. Thế mạnh phân tích điểm nghẽn quy trình, thiết lập quy tắc kiểm soát sai sót nghiệp vụ và chủ động ứng dụng AI xây dựng các công cụ hỗ trợ tác nghiệp gọn nhẹ, giảm mạnh thời gian xử lý thủ công và nâng cao độ chính xác trong ca trực. Định hướng phát triển theo hướng Vận hành & Tự động hóa bằng AI tại môi trường năng động, ưu tiên hiệu quả thực tế.',
-        'hero.ctaProjects': 'Xem Dự án tiêu biểu',
+        'hero.tag': 'Vận hành · Điều phối · Tự động hóa bằng AI',
+        'hero.role': 'Chuyên viên Vận hành | Điều phối & Cải tiến quy trình',
+        'hero.summary': 'Hơn 4 năm vận hành lớp học trực tuyến: xếp lịch, phân bổ giáo viên, trực ca và xử lý khiếu nại cho 800+ học viên mỗi tháng. Quen với khối lượng lớn, áp lực giờ cao điểm và phối hợp nhiều bộ phận cùng lúc. Chủ động tìm khâu làm tay mất thời gian, rồi dùng AI và Python để rút ngắn.',
+        'hero.ctaProjects': 'Xem công cụ đã xây dựng',
         'hero.ctaContact': 'Liên hệ ngay',
-        'impact.title': 'Hiệu suất Vận hành',
-        'impact.subtitle': 'Chỉ số thực tế trong ca trực',
+        'impact.title': 'Công việc qua con số',
+        'impact.subtitle': 'Số liệu từ ca trực, thời gian làm tay là ước tính',
         'impact.unitMonth': '/ tháng',
         'impact.unitNight': 'ca / tối',
-        'impact.kpi1': 'Học viên được phụ trách xếp lịch & chăm sóc',
-        'impact.kpi2': 'Lượt đặt lịch (~1.600 booking/tuần)',
+        'impact.kpi1': 'Học viên được xếp lịch và hỗ trợ',
+        'impact.kpi2Val': '7.000+',
+        'impact.kpi2': 'Lượt đặt lịch (~1.600 lượt/tuần)',
         'impact.kpi3Val': '< 1 giây',
-        'impact.kpi3Sub': 'vs 10–15 phút',
+        'impact.kpi3Sub': 'làm tay: 10–15 phút',
         'impact.kpi3': 'Phát hiện ca hủy & gửi lệnh gán GV dạy thay',
-        'impact.kpi4': 'Ca hủy giờ cao điểm được công cụ xử lý',
-        'impact.compTitle': 'Thời gian xử lý ca hủy giờ cao điểm',
+        'impact.kpi4': 'Ca hủy theo dõi mỗi tối cao điểm',
+        'impact.compTitle': 'Phát hiện ca hủy và gửi lệnh gán',
         'impact.manual': 'Thủ công (Tra cứu & đối chiếu tay)',
         'impact.manualTime': '10–15 phút',
         'impact.auto': 'Tự động hóa (công cụ dạy thay)',
         'impact.autoTime': '< 1 giây',
         'skills.eyebrow': 'Năng lực cốt lõi',
         'skills.title': 'Kỹ năng & Nền tảng',
-        'skills.desc': 'Kết hợp tư duy vận hành hệ thống thực tế, hiểu biết luồng dữ liệu kỹ thuật và khả năng ứng dụng AI để tạo ra giải pháp tối ưu tức thì.',
+        'skills.desc': 'Những việc mình làm hằng ngày trong ca trực và công cụ mình dùng để làm nhanh hơn.',
         'skills.s1Title': 'Vận hành & Cải tiến quy trình',
-        'skills.s1i1': 'Điều phối lịch trình quy mô lớn',
+        'skills.s1i1': 'Xếp lịch, điều phối ca với khối lượng lớn',
         'skills.s1i2': 'Phân tích điểm nghẽn quy trình',
         'skills.s1i3': 'Thiết lập quy tắc kiểm soát sai sót',
-        'skills.s1i4': 'Xử lý sự cố ca trực & phối hợp liên bộ phận',
-        'skills.s2Title': 'Dữ liệu & Công cụ hỗ trợ',
-        'skills.s2Desc': 'Hiểu rõ luồng dữ liệu hệ thống (HTTP/JSON) và ứng dụng linh hoạt các công cụ phân tích, tự động hóa tác nghiệp.',
+        'skills.s1i4': 'Xử lý sự cố và phối hợp liên bộ phận',
+        'skills.s2Title': 'Công cụ & Dữ liệu',
+        'skills.s2Desc': 'SQL và n8n ở mức cơ bản, Python và API có AI hỗ trợ.',
         'skills.s3Title': 'Ứng dụng AI trong công việc',
-        'skills.s3Desc': 'Am hiểu và sử dụng đa dạng các mô hình AI hiện đại để trực tiếp xây dựng công cụ hỗ trợ tác nghiệp & tối ưu quy trình.',
+        'skills.s3Desc': 'Dùng AI để viết công cụ hỗ trợ ca trực và rút ngắn thao tác làm tay.',
+        'skills.s4Title': 'Chăm sóc khách hàng',
+        'skills.s4i1': 'Tiếp nhận và giải quyết khiếu nại',
+        'skills.s4i2': 'Hỗ trợ học viên khi có sự cố trong giờ học',
+        'skills.s4i3': 'Phối hợp các bộ phận liên quan để xử lý',
         'edu.title': 'Học vấn',
         'edu.school': 'ĐH Bách Khoa TP.HCM (HCMUT)',
         'edu.major': 'Kỹ thuật Điện - Điện tử (Hệ vừa học vừa làm)',
         'edu.note': 'Hoàn thành 3 năm học, chưa tốt nghiệp',
         'lang.title': 'Ngoại ngữ',
         'lang.enLabel': 'Tiếng Anh:',
-        'lang.enDesc': ' Đọc hiểu tốt tài liệu kỹ thuật, hướng dẫn hệ thống & giao tiếp công việc hiệu quả qua Email/Chat.',
+        'lang.enDesc': ' Đọc hiểu tài liệu, trao đổi công việc qua email và chat.',
         'lang.viLabel': 'Tiếng Việt:',
         'lang.viDesc': ' Bản ngữ.',
-        'projects.eyebrow': 'Case Studies & Công cụ',
+        'projects.eyebrow': 'Công cụ tự xây dựng',
         'projects.title': 'Dự án tiêu biểu',
         'nav.demo': 'Sản phẩm demo',
         'demo.eyebrow': 'Sản phẩm demo',
@@ -887,7 +915,7 @@
         'demo.bopen': 'Mở bản demo',
                 'demo.tab1': 'Demo 1 · Lớp bị hủy, gán giáo viên thay',
         'demo.tab2': 'Demo 2 · Lịch tuần ↔ Tìm giáo viên cố định',
-        'demo.d1': 'Một lớp bị hủy sát giờ: công cụ kiểm tra Revenue và Income để chỉ nhận ca do học viên hủy thật, rồi gán giáo viên dạy thay trong dưới 1 giây.',
+        'demo.d1': 'Một lớp bị hủy sát giờ: công cụ kiểm tra ai là người hủy, chỉ nhận ca do học viên hủy, rồi gán giáo viên dạy thay trong dưới 1 giây.',
         'demo.d2': 'Học viên cần cùng một giáo viên vào Thứ 2 và Thứ 5 lúc 19:00: công cụ quét lịch từng giáo viên, loại giáo viên bị khóa hoặc kín lịch, giữ lại giáo viên trống (kèm cảnh báo nếu có học viên học linh hoạt), rồi mở đúng lịch tuần của giáo viên để đối chiếu.',
         'demo.fixh': 'Học viên cần học 19:00 Thứ 2 và Thứ 5 · công cụ quét lịch từng giáo viên',
         'demo.fl1': 'Mở (trống hẳn)',
@@ -910,11 +938,14 @@
         'demo.bembed': '▶ Xem demo',
         'demo.note': 'Bản demo thật chạy trên Render gói miễn phí, lần mở đầu có thể mất khoảng một phút để khởi động.',
         'projects.desc': 'Các công cụ tự động hóa gọn nhẹ được xây dựng với sự hỗ trợ của AI nhằm giải quyết trực tiếp bài toán vận hành hằng ngày.',
+        'projects.tagSlow': 'Tự giảm tốc truy vấn',
+        'projects.tagCombo': 'Ghép tối đa 3 giáo viên',
+        'projects.tagAi': 'AI hỗ trợ viết code',
         'projects.p1Badge': '< 1 giây · ~50 ca/tối',
         'projects.p1Date': 'Từ 08/2025',
         'projects.p2Date': 'Từ 01/2026',
         'projects.p1Title': 'Công cụ tự động tìm giáo viên dạy thay khi lớp bị hủy',
-        'projects.p1Summary': 'Khi một lớp bị hủy sát giờ, công cụ tự tìm và gán giáo viên dạy thay trong dưới 1 giây, thay vì 10–15 phút làm tay. Công cụ chỉ nhận các ca do học viên hủy thật (đối chiếu doanh thu và thu nhập giáo viên).',
+        'projects.p1Summary': 'Khi một lớp bị hủy sát giờ, công cụ tự tìm và gửi lệnh gán giáo viên dạy thay trong dưới 1 giây, thay vì khoảng 10–15 phút làm tay. Công cụ chỉ nhận ca do học viên hủy, bỏ qua ca do nhân viên hoặc giáo viên hủy.',
         'projects.p1Cta': 'Xem chi tiết',
         'projects.p2Badge': '15–45p → 5–10p / HV',
         'projects.p2Title': 'Công cụ tìm giáo viên cố định nhiều tuần',
@@ -931,7 +962,7 @@
         'exp.c2Title': '2. Cải tiến quy trình & tối ưu thời gian tác nghiệp',
         'exp.c2Desc': 'Rà soát các khâu tra cứu lịch trống và đối chiếu dữ liệu thủ công lặp lại trong ca trực; thiết kế quy trình mới và ứng dụng AI viết công cụ Python/Web phục vụ điều phối trực tiếp, rút ngắn thời gian xử lý ca hủy giờ cao điểm và xếp lịch cố định nhiều tuần.',
         'exp.c3Title': '3. Kiểm soát quy tắc nghiệp vụ & ngăn ngừa sai sót',
-        'exp.c3Desc': 'Xây dựng bộ quy tắc đối chiếu dữ liệu doanh thu với thu nhập giáo viên để đảm bảo gán giáo viên dạy thay cho ca hủy đúng quy định.',
+        'exp.c3Desc': 'Đặt quy tắc kiểm tra trước khi gán giáo viên dạy thay, chỉ nhận ca do học viên hủy, loại ca do nhân viên hoặc giáo viên hủy.',
         'exp.c4Title': '4. Chăm sóc học viên & Xử lý sự cố ca trực',
         'exp.c4Desc': 'Tiếp nhận, giải quyết khiếu nại của học viên và phối hợp nhanh với các bộ phận liên quan để xử lý tình huống phát sinh trong giờ học.',
         'contact.eyebrow': 'Kết nối',
@@ -946,10 +977,10 @@
         'contact.formEmail': 'Email',
         'contact.formMsg': 'Nội dung trao đổi',
         'contact.formSubmit': 'Gửi tin nhắn',
-        'exp.company': 'Trung tâm tiếng Anh trực tuyến',
-        'impact.faster': 'nhanh hơn ~99%',
+        'exp.company': 'Kyna English (dạy tiếng Anh trực tuyến)',
+        'impact.faster': 'ước tính',
         'impact.badge': 'Tổng hợp từ công việc',
-        'footer.copy': '© 2026 Hoàng Đình Khải · Chuyên viên Vận hành & Cải tiến Quy trình',
+        'footer.copy': '© 2026 Hoàng Đình Khải · Chuyên viên Vận hành',
         'footer.top': 'Lên đầu trang',
       },
       en: {
@@ -959,48 +990,53 @@
         'nav.projects': 'Projects',
         'nav.experience': 'Experience',
         'nav.contact': 'Contact',
-        'hero.tag': 'Operations & AI-Driven Automation',
-        'hero.role': 'Operations Specialist & Process Improvement',
-        'hero.summary': 'Over 4 years of experience running and coordinating a large online learning system. Strong at finding bottlenecks in a process, setting up rules to prevent mistakes, and using AI to build lightweight tools that support daily work, reducing manual work and improving accuracy during shifts. Looking to grow in Operations & AI-driven Automation in a dynamic workplace that values practical results.',
-        'hero.ctaProjects': 'View Featured Projects',
+        'hero.tag': 'Operations · Scheduling · AI-Assisted Automation',
+        'hero.role': 'Operations Specialist | Scheduling & Process Improvement',
+        'hero.summary': 'Over 4 years in online class operations: scheduling, teacher assignment, live shift support and complaint handling for 800+ students a month. Used to high volume, peak-hour pressure and working across teams. I look for slow manual steps and shorten them with AI and Python.',
+        'hero.ctaProjects': 'See the tools I built',
         'hero.ctaContact': 'Contact Me',
-        'impact.title': 'Operational Impact',
-        'impact.subtitle': 'Real shift performance metrics',
+        'impact.title': 'My work in numbers',
+        'impact.subtitle': 'From my shifts; manual times are estimates',
         'impact.unitMonth': '/ month',
         'impact.unitNight': '/ night',
-        'impact.kpi1': 'Students scheduled & supported',
-        'impact.kpi2': 'Bookings (~1,600 bookings/week)',
+        'impact.kpi1': 'Students scheduled and supported',
+        'impact.kpi2Val': '7,000+',
+        'impact.kpi2': 'Bookings (~1,600 a week)',
         'impact.kpi3Val': '< 1 second',
-        'impact.kpi3Sub': 'vs 10–15 mins',
+        'impact.kpi3Sub': 'by hand: 10–15 mins',
         'impact.kpi3': 'Spot cancelled class & assign substitute teacher',
-        'impact.kpi4': 'Peak-hour cancellations handled by the tool',
-        'impact.compTitle': 'Peak-Hour Cancellation Handling Time',
+        'impact.kpi4': 'Cancellations tracked on a busy evening',
+        'impact.compTitle': 'Spotting a cancellation and sending the assignment',
         'impact.manual': 'Manual (Checking & cross-referencing)',
         'impact.manualTime': '10–15 mins',
         'impact.auto': 'Automated (substitute tool)',
         'impact.autoTime': '< 1 second',
         'skills.eyebrow': 'Core Competencies',
         'skills.title': 'Skills & Background',
-        'skills.desc': 'Combining large-scale operational coordination, system data-flow understanding, and practical AI tool-building.',
+        'skills.desc': 'What I do on shift every day, and the tools I use to do it faster.',
         'skills.s1Title': 'Operations & Process Improvement',
-        'skills.s1i1': 'Managing large-scale class schedules',
+        'skills.s1i1': 'High-volume scheduling and shift coordination',
         'skills.s1i2': 'Identifying process bottlenecks',
         'skills.s1i3': 'Setting up business rules to prevent errors',
-        'skills.s1i4': 'Handling shift incidents & cross-team coordination',
-        'skills.s2Title': 'Data & Support Tools',
-        'skills.s2Desc': 'Understanding how system data flows (HTTP/JSON) and applying analytical & lightweight automation tools.',
+        'skills.s1i4': 'Incident handling and cross-team work',
+        'skills.s2Title': 'Tools & Data',
+        'skills.s2Desc': 'SQL and n8n at a basic level; Python and APIs with AI assistance.',
         'skills.s3Title': 'AI Tools in Daily Work',
-        'skills.s3Desc': 'Regularly utilizing modern AI models to build lightweight operational tools and streamline workflows.',
+        'skills.s3Desc': 'I use AI to write tools that support my shifts and cut manual steps.',
+        'skills.s4Title': 'Customer Care',
+        'skills.s4i1': 'Receiving and resolving complaints',
+        'skills.s4i2': 'Supporting students when class problems come up',
+        'skills.s4i3': 'Working with related teams to fix the issue',
         'edu.title': 'Education',
         'edu.school': 'Ho Chi Minh City University of Technology (HCMUT)',
         'edu.major': 'Electrical & Electronics Engineering (Part-time program)',
         'edu.note': '3 years completed, degree not completed',
         'lang.title': 'Languages',
         'lang.enLabel': 'English:',
-        'lang.enDesc': ' Good at reading technical documents & system guides; clear written communication via Email/Chat.',
+        'lang.enDesc': ' Reading documents; work email and chat.',
         'lang.viLabel': 'Vietnamese:',
         'lang.viDesc': ' Native.',
-        'projects.eyebrow': 'Case Studies & Tools',
+        'projects.eyebrow': 'Tools I built',
         'projects.title': 'Featured Projects',
         'nav.demo': 'Live demo',
         'demo.eyebrow': 'Product demo',
@@ -1021,7 +1057,7 @@
         'demo.bopen': 'Open the demo',
                 'demo.tab1': 'Demo 1 · A class is cancelled, substitute assigned',
         'demo.tab2': 'Demo 2 · Weekly calendar ↔ Fixed-teacher search',
-        'demo.d1': 'A class is cancelled at short notice: the tool checks Revenue and Income to accept only genuine student cancellations, then assigns a substitute teacher in under 1 second.',
+        'demo.d1': 'A class is cancelled at short notice: the tool checks who cancelled, accepts only student cancellations, then assigns a substitute teacher in under 1 second.',
         'demo.d2': 'A student needs the same teacher on Monday and Thursday at 19:00: the tool scans each teacher calendar, removes teachers who are locked or fully booked, keeps free teachers (with a warning if a flexible-learning student is there), then opens the teacher weekly calendar to compare.',
         'demo.fixh': 'Student needs 19:00 Mon and Thu · the tool scans each teacher calendar',
         'demo.fl1': 'Open (fully free)',
@@ -1044,11 +1080,14 @@
         'demo.bembed': '▶ Watch the demo',
         'demo.note': 'The real demo runs on Render’s free tier, so the first load can take about a minute to wake up.',
         'projects.desc': 'Lightweight AI-assisted automation tools built to solve real daily operational bottlenecks.',
+        'projects.tagSlow': 'Slows its own requests',
+        'projects.tagCombo': 'Combines up to 3 teachers',
+        'projects.tagAi': 'Built with AI assistance',
         'projects.p1Badge': '< 1 sec · ~50/night',
         'projects.p1Date': 'Since 08/2025',
         'projects.p2Date': 'Since 01/2026',
         'projects.p1Title': 'Substitute-Teacher Auto-Assign Tool',
-        'projects.p1Summary': 'When a class is cancelled at short notice, the tool finds and assigns a substitute teacher in under 1 second instead of 10–15 minutes by hand. It only accepts genuine student cancellations (checked against revenue and teacher income).',
+        'projects.p1Summary': 'When a class is cancelled at short notice, the tool finds a substitute teacher and sends the assignment in under 1 second, instead of about 10–15 minutes by hand. It only accepts classes cancelled by students and skips those cancelled by staff or teachers.',
         'projects.p1Cta': 'View details',
         'projects.p2Badge': '15–45m → 5–10m / student',
         'projects.p2Title': 'Fixed Multi-Week Teacher Search Tool',
@@ -1065,7 +1104,7 @@
         'exp.c2Title': '2. Improving the process & saving time',
         'exp.c2Desc': 'Reviewed repetitive manual steps of checking open slots and matching data during shifts; designed new workflows and used AI to write Python/Web tools for direct coordination.',
         'exp.c3Title': '3. Checking business rules & preventing errors',
-        'exp.c3Desc': 'Built a rule set comparing revenue with teacher income so that substitute teachers are assigned to cancelled classes accurately and in line with policy.',
+        'exp.c3Desc': 'Set checks that run before each substitute assignment, so only classes cancelled by students are picked up, not those cancelled by staff or teachers.',
         'exp.c4Title': '4. Student care & handling incidents on shift',
         'exp.c4Desc': 'Received and resolved student complaints, collaborating quickly with related teams to resolve live class issues.',
         'contact.eyebrow': 'Get in Touch',
@@ -1080,10 +1119,10 @@
         'contact.formEmail': 'Email',
         'contact.formMsg': 'Message',
         'contact.formSubmit': 'Send Message',
-        'exp.company': 'Online English learning center',
-        'impact.faster': '~99% faster',
+        'exp.company': 'Kyna English (online English classes)',
+        'impact.faster': 'estimate',
         'impact.badge': 'From my day-to-day work',
-        'footer.copy': '© 2026 Hoàng Đình Khải · Operations Specialist & Process Improvement',
+        'footer.copy': '© 2026 Hoàng Đình Khải · Operations Specialist',
         'footer.top': 'Back to top',
       }
     };
@@ -1093,6 +1132,7 @@
     function setLanguage(lang) {
       currentLang = lang;
       document.documentElement.lang = lang;
+      document.title = lang === 'vi' ? 'Hoàng Đình Khải | Chuyên viên Vận hành' : 'Hoàng Đình Khải | Operations Specialist';
 
       // Update toggle buttons
       const btnVi = document.getElementById('btn-vi');
@@ -1203,20 +1243,18 @@
     const PROJECTS_DATA = {
       p1: {
         vi: {
-          badge: 'Dùng hằng ngày từ 08/2025 · < 1 giây',
+          badge: 'Từ 08/2025 · < 1 giây',
           title: 'Công cụ tự động tìm giáo viên dạy thay khi lớp bị hủy',
           problem: 'Vào khung giờ cao điểm buổi tối (~50 ca hủy/tối), việc tra cứu thủ công và kiểm tra ca hủy có đủ điều kiện gán giáo viên dạy thay mất 10–15 phút mỗi ca, dễ nhầm giữa ca do học viên hủy với ca do nhân viên hoặc giáo viên hủy.',
-          solution: 'Xây dựng công cụ Python (HTTP/JSON) với sự hỗ trợ của AI, theo dõi song song danh sách ca hủy và lịch trống của giáo viên. Phân tích dữ liệu Doanh thu (Revenue) và Thu nhập GV (Income) để thiết lập bộ quy tắc tự động phân loại ca hủy.',
-          result: 'Phát hiện và gửi lệnh gán giáo viên dạy thay trong dưới 1 giây. Đã chia sẻ cho 5–6 đồng nghiệp trong team để giảm tải công việc ca trực.',
-          hasSimulator: false
+          solution: 'Xây dựng công cụ Python (HTTP/JSON) với sự hỗ trợ của AI, theo dõi song song danh sách ca hủy và lịch trống của giáo viên. Đặt quy tắc kiểm tra để phân loại ca hủy, chỉ nhận ca do học viên hủy.',
+          result: 'Phát hiện và gửi lệnh gán giáo viên dạy thay trong dưới 1 giây.'
         },
         en: {
-          badge: 'Used daily since 08/2025 · < 1 second',
+          badge: 'Since 08/2025 · < 1 second',
           title: 'Substitute-Teacher Auto-Assign Tool',
           problem: 'During busy evenings (~50 cancellations/night), manually checking open slots and verifying eligibility for a substitute assignment took 10–15 minutes per case and risked assigning cancellations made by staff or teachers.',
-          solution: 'Built a lightweight Python (HTTP/JSON) tool with AI assistance watching the cancelled-class list and teacher availability in parallel. Analyzed Revenue vs Teacher Income data to enforce automated filtering.',
-          result: 'Detects cancelled classes and sends substitute-teacher assignments in under 1 second. Shared with 5–6 teammates to lighten daily shift workload.',
-          hasSimulator: false
+          solution: 'Built a lightweight Python (HTTP/JSON) tool with AI assistance watching the cancelled-class list and teacher availability in parallel. Set rules that classify each cancellation and accept only those made by students.',
+          result: 'Detects cancelled classes and sends substitute-teacher assignments in under 1 second.'
         }
       },
       p2: {
@@ -1225,16 +1263,14 @@
           title: 'Công cụ tìm giáo viên cố định nhiều tuần',
           problem: 'Xếp lịch cố định nhiều tuần cho học viên đòi hỏi kiểm tra thủ công từng tuần, dễ chọn nhầm giáo viên mở lịch ảo (không thực sự nhận lớp) hoặc đụng ô mà phụ huynh đã chỉ định giáo viên cho học viên khác.',
           solution: 'Xây dựng ứng dụng Python kèm giao diện Web: tự động quét lịch nhiều tuần quá khứ & tương lai, đối chiếu lịch sử dạy thực tế, phân biệt ô do phụ huynh chỉ định giáo viên (loại) với ô của học viên học linh hoạt (giữ lại và cảnh báo để kiểm tra hồ sơ), gợi ý ghép tối đa 3 giáo viên khi không ai dạy trọn khóa và tự giảm tốc độ truy vấn khi hệ thống phản hồi chậm.',
-          result: 'Giảm thời gian xếp lịch ước tính từ ~15–45 phút xuống chỉ còn ~5–10 phút mỗi học viên, tăng độ chính xác và đảm bảo an toàn cho hệ thống nội bộ.',
-          hasSimulator: false
+          result: 'Giảm thời gian xếp lịch ước tính từ ~15–45 phút xuống chỉ còn ~5–10 phút mỗi học viên, tăng độ chính xác và đảm bảo an toàn cho hệ thống nội bộ.'
         },
         en: {
           badge: 'Cuts scheduling from 15–45m → 5–10m / student',
           title: 'Fixed Multi-Week Teacher Search Tool',
           problem: 'Scheduling fixed multi-week classes manually required checking week by week, risking picking teachers who open slots without taking classes or whose slot a parent had locked for another student.',
           solution: 'Built a Python + Web UI tool that scans multi-week past/future schedules, verifies real teaching history, tells slots locked by a parent-requested teacher (excluded) from slots of flexible-learning students (kept with a warning), suggests up to 3 teachers to share a course, and throttles its own requests.',
-          result: 'Reduced estimated scheduling time from ~15–45 minutes down to ~5–10 minutes per student while keeping system load safe.',
-          hasSimulator: false
+          result: 'Reduced estimated scheduling time from ~15–45 minutes down to ~5–10 minutes per student while keeping system load safe.'
         }
       },
       p3: {
@@ -1243,16 +1279,14 @@
           title: 'Ops Automation Studio — Môi trường giả lập chạy thử công cụ',
           problem: 'Cần minh họa trực quan cách hoạt động của các công cụ vận hành cho nhà tuyển dụng mà hoàn toàn không sử dụng dữ liệu thật hay API nội bộ của công ty.',
           solution: 'Ứng dụng AI xây dựng một nền tảng giả lập hoàn chỉnh (Mock LMS) chạy 100% dữ liệu mẫu với giao diện chia đôi màn hình 50/50 (Dashboard công ty giả lập & Công cụ tự động hóa), tích hợp Live API Trace theo thời gian thực.',
-          result: 'Cho phép tương tác trực tiếp, sửa lịch giáo viên, bắn sự kiện hủy ca và kiểm thử cơ chế tự giảm tốc độ truy vấn khi hệ thống phản hồi chậm hoặc trả về HTTP 429.',
-          hasSimulator: false
+          result: 'Cho phép tương tác trực tiếp, sửa lịch giáo viên, bắn sự kiện hủy ca và kiểm thử cơ chế tự giảm tốc độ truy vấn khi hệ thống phản hồi chậm hoặc trả về HTTP 429.'
         },
         en: {
           badge: '100% Sample Data · Zero Internal Data',
           title: 'Ops Automation Studio — Interactive Testing Sandbox',
           problem: 'Needed a safe, transparent way to demonstrate how both operational tools work without exposing any real company data or internal APIs.',
           solution: 'Built a self-contained mock class-management website using 100% synthetic data with a 50/50 split-screen (Mock LMS & Automation Tool) and real-time HTTP/JSON API Trace.',
-          result: 'Enables live testing of schedule edits, cancellation triggers, and adaptive request throttling when the simulated server slows down or returns HTTP 429.',
-          hasSimulator: false
+          result: 'Enables live testing of schedule edits, cancellation triggers, and adaptive request throttling when the simulated server slows down or returns HTTP 429.'
         }
       }
     };
@@ -1283,51 +1317,6 @@
         </div>
       `;
 
-      // Interactive Revenue vs Income Simulator for Project 1
-      if (data.hasSimulator) {
-        const simTitle = currentLang === 'vi'
-          ? 'Mô phỏng tương tác: Quy tắc Revenue vs Income'
-          : 'Interactive Simulator: Revenue vs Income Rule';
-        const simSub = currentLang === 'vi'
-          ? 'Chọn một kịch bản hủy ca bên dưới để xem công cụ phân loại và phản hồi trong < 1 giây:'
-          : 'Select a cancellation scenario below to see how the tool classifies and reacts in < 1 second:';
-
-        html += `
-          <div class="mt-4 p-4 sm:p-5 rounded-2xl bg-navy-900 text-white space-y-4">
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <h4 class="text-sm font-bold text-white">${simTitle}</h4>
-                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-navy-800 text-pastel-300 border border-navy-700">LIVE LOGIC</span>
-              </div>
-              <p class="text-xs text-pastel-200/80 mt-1">${simSub}</p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button type="button" onclick="runRuleSim('student_100')" class="text-left px-3 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 text-xs font-medium transition-colors">
-                1. ${currentLang === 'vi' ? 'HV hủy (100% Comp)' : 'Student Cancel (100% Comp)'}
-                <span class="block font-mono text-[10px] text-pastel-300 mt-0.5">Rev: 200,000 | Inc: 200,000</span>
-              </button>
-              <button type="button" onclick="runRuleSim('student_50')" class="text-left px-3 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 text-xs font-medium transition-colors">
-                2. ${currentLang === 'vi' ? 'HV hủy (50% Comp)' : 'Student Cancel (50% Comp)'}
-                <span class="block font-mono text-[10px] text-pastel-300 mt-0.5">Rev: 100,000 | Inc: 0</span>
-              </button>
-              <button type="button" onclick="runRuleSim('ops_fake')" class="text-left px-3 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 text-xs font-medium transition-colors">
-                3. ${currentLang === 'vi' ? 'Nhân viên hủy, ghi là "HV hủy"' : 'Staff cancel shown as student'}
-                <span class="block font-mono text-[10px] text-pastel-300 mt-0.5">Rev: 0 | Inc: 200,000</span>
-              </button>
-              <button type="button" onclick="runRuleSim('teacher')" class="text-left px-3 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 text-xs font-medium transition-colors">
-                4. ${currentLang === 'vi' ? 'Giáo viên hủy (No Comp)' : 'Teacher Cancel (No Comp)'}
-                <span class="block font-mono text-[10px] text-pastel-300 mt-0.5">Rev: 0 | Inc: 0</span>
-              </button>
-            </div>
-
-            <div id="sim-output" class="p-3.5 rounded-xl bg-navy-950 border border-navy-800 font-mono text-xs text-pastel-200 min-h-[72px] flex items-center">
-              ${currentLang === 'vi' ? '> Chọn một kịch bản phía trên để chạy kiểm tra...' : '> Select a scenario above to run the rule check...'}
-            </div>
-          </div>
-        `;
-      }
-
       const demoTabs = { p1: 'radar', p2: 'finder' };
       if (demoTabs[pid]) html += `<a data-demo="${demoTabs[pid]}" href="#demo" target="_blank" rel="noopener" class="mt-4 inline-flex items-center justify-center w-full px-4 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-semibold hover:bg-navy-800 transition-colors">${currentLang === 'vi' ? 'Thử trên demo thật ↗' : 'Try it on the live demo ↗'}</a>`;
       document.getElementById('modal-body').innerHTML = html;
@@ -1348,58 +1337,6 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeProjectModal();
     });
-
-    function runRuleSim(type) {
-      const out = document.getElementById('sim-output');
-      const ms = (Math.random() * 0.25 + 0.18).toFixed(2);
-      const isVi = currentLang === 'vi';
-
-      const results = {
-        student_100: {
-          allow: true,
-          badge: isVi ? 'BẮT NGAY · GỬI LỆNH GÁN GV' : 'CATCH · AUTO-ASSIGN SENT',
-          detail: isVi
-            ? `Phát hiện Revenue > 0 (200.000đ) → Xác nhận 100% do Học viên hủy. Bắn POST gán giáo viên dạy thay thành công trong ${ms}s.`
-            : `Detected Revenue > 0 (200,000) → Confirmed Student Cancellation (100% Comp). Auto-assign POST sent in ${ms}s.`
-        },
-        student_50: {
-          allow: true,
-          badge: isVi ? 'BẮT NGAY · GỬI LỆNH GÁN GV' : 'CATCH · AUTO-ASSIGN SENT',
-          detail: isVi
-            ? `Phát hiện Revenue > 0 (100.000đ, Income = 0) → Xác nhận Học viên hủy (50% Comp). Bắn POST gán giáo viên dạy thay trong ${ms}s.`
-            : `Detected Revenue > 0 (100,000, Income = 0) → Confirmed Student Cancellation (50% Comp). Auto-assign POST sent in ${ms}s.`
-        },
-        ops_fake: {
-          allow: false,
-          badge: isVi ? 'BỎ QUA · CA NHÂN VIÊN HỦY' : 'SKIPPED · STAFF CANCELLATION',
-          detail: isVi
-            ? `Dù text hiển thị "Hủy do học viên" nhưng Revenue = 0 & Income > 0 → Hệ thống nhận diện là ca nhân viên hủy. Đã chặn trong ${ms}s!`
-            : `Even though text says "Student Cancel", Revenue = 0 & Income > 0 → Identified as a staff cancellation. Blocked in ${ms}s!`
-        },
-        teacher: {
-          allow: false,
-          badge: isVi ? 'BỎ QUA · KHÔNG ĐỦ ĐIỀU KIỆN' : 'SKIPPED · NOT ELIGIBLE',
-          detail: isVi
-            ? `Trạng thái "Giáo viên hủy" & Revenue = 0 → Không đủ điều kiện gán giáo viên dạy thay. Đã bỏ qua an toàn trong ${ms}s.`
-            : `Status "Teacher Cancel" & Revenue = 0 → Ineligible for substitute rate. Safely skipped in ${ms}s.`
-        }
-      };
-
-      const r = results[type];
-      const badgeCls = r.allow
-        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-        : 'bg-rose-500/20 text-rose-300 border border-rose-500/40';
-
-      out.innerHTML = `
-        <div class="space-y-1.5 w-full">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="px-2 py-0.5 rounded text-[11px] font-bold ${badgeCls}">${r.badge}</span>
-            <span class="text-[11px] text-pastel-300">Latency: ${ms}s (&lt; 1s)</span>
-          </div>
-          <p class="text-xs text-slate-200 leading-relaxed font-sans">${r.detail}</p>
-        </div>
-      `;
-    }
 
     // =========================================================================
     // 5. COPY TO CLIPBOARD & TOAST (Iframe-safe)
@@ -1485,7 +1422,7 @@
     var pool=slots.filter(function(s){return s.className==='slot '});if(!pool.length)return;
     var s=pool[Math.floor(Math.random()*pool.length)],real=Math.random()<.7;
     s.className='slot c';say('GET /api/cancelled → '+(vi()?'1 ca mới':'1 new case'),'text-amber-300');
-    later(function(){say(real?'Revenue 200,000 > 0 · '+(vi()?'học viên hủy thật':'genuine student cancel'):'Revenue = 0, Income > 0 · '+(vi()?'Nhân viên hủy, bỏ qua':'Staff cancel, skipped'),real?'text-pastel-200':'text-slate-400')},700);
+    later(function(){say(real?'check → '+(vi()?'học viên hủy thật':'genuine student cancel'):'check → '+(vi()?'Nhân viên hủy, bỏ qua':'Staff cancel, skipped'),real?'text-pastel-200':'text-slate-400')},700);
     later(function(){
       if(real){s.className='slot g';ok++;$('k-ok').textContent=ok;say('POST /api/assign → GV #'+(1001+Math.floor(Math.random()*12))+' ✓ 0.4s','text-emerald-300')}
       else{s.className='slot x';skip++;$('k-skip').textContent=skip}

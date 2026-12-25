@@ -17,16 +17,17 @@ Ba mô-đun tương tác trực tiếp:
      - Bộ điều tốc thích ứng (Adaptive Rate Limiter): tự tăng/giảm tốc & tạm dừng
        khi gặp HTTP 429.
 
-  2) RADAR SĂN CA SUB COVER (History-First Radar + JSON Radar song song)
+  2) THEO DÕI CA HỦY VÀ GÁN GIÁO VIÊN DẠY THAY (hai luồng quét song song)
      - Gom booking cần GV theo khung giờ & thời lượng, nạp sẵn form/CSRF nóng.
      - Quét song song History Radar (danh sách ca Cancelled) và JSON Radar.
-     - Quy tắc Sạch Lịch Sử (Revenue vs Income):
-         * Revenue > 0              -> Học viên hủy (100% / 50% comp) -> BẮT NGAY
-         * Income > 0, Revenue = 0  -> Ops hủy (dù chữ ghi HV hủy)     -> CHẶN TUYỆT ĐỐI
-         * 0% comp / GV / Hệ thống  -> Không bù rate                   -> CHẶN
+     - Quy tắc kiểm tra (đã đơn giản hóa cho bản demo): so lý do hiển thị với người
+       thực hiện hủy trên hệ thống.
+         * Người hủy là học viên             -> NHẬN
+         * Người hủy là nhân viên            -> CHẶN, dù lý do hiển thị ghi "học viên"
+         * Người hủy là giáo viên / hệ thống -> BỎ QUA
      - Bắn POST gán thẳng, giám sát ổn định sau gán, tự phát hiện Ops gỡ GV để
        cấm tạm GV và đưa booking quay lại hàng chờ.
-     - Bảng điều khiển kích hoạt kịch bản (HV hủy, Ops hủy, đua tốc độ, Ops gỡ...)
+     - Bảng điều khiển kích hoạt kịch bản (học viên hủy, nhân viên hủy, bị gán trước, nhân viên gỡ...)
        giúp dễ dàng quay video demo portfolio.
 
   3) MOCK DASHBOARD & GIÁM SÁT ĐIỀU TỐC
@@ -116,7 +117,7 @@ VN_SURNAMES_UPPER = [
     "ĐẶNG", "BÙI", "ĐỖ", "HỒ", "NGÔ", "DƯƠNG", "LÝ", "ĐINH", "ĐOÀN", "LÂM", "TRỊNH",
 ]
 SURNAME_RE = re.compile(r"\b(?:" + "|".join(VN_SURNAMES_UPPER) + r")\b")
-TARGET_KEYWORDS = ["SUB COVER", "COMPENSATE", "SUB TEACHER"]
+TARGET_KEYWORDS = ["SUBSTITUTE"]
 BANNED_KEYWORDS = ["PHIL", "NATIVE", "INDONESIA", "GLOBAL", "FOREIGN", "THAI"]
 
 
@@ -432,7 +433,7 @@ class MockDashboard:
             self.teacher_bookings[tid] = bks
 
     def _build_radar_world(self, rng):
-        """Tạo 7 booking đang chờ GV bù rate trong hôm nay (gom thành 3 khung giờ vàng)."""
+        """Tạo 7 booking đang chờ GV dạy thay trong hôm nay (gom thành 3 khung giờ vàng)."""
         today = date.today()
         slots_spec = [
             (19, 0, 19, 45, 45, "English Junior 45M", 3),
@@ -462,11 +463,11 @@ class MockDashboard:
         # Nạp sẵn 5 ca hủy lịch sử đầu ngày để bảng History không trống
         vn_teachers = [t for t in self.teachers.values() if t["nationality"] == "Vietnamese"]
         samples = [
-            ("student_100", 19, 0, 19, 45, 45),
-            ("ops_fake", 19, 0, 19, 45, 45),
-            ("student_50", 20, 0, 20, 45, 45),
+            ("student_cancel", 19, 0, 19, 45, 45),
+            ("staff_mislabeled", 19, 0, 19, 45, 45),
+            ("student_cancel", 20, 0, 20, 45, 45),
             ("teacher_cancel", 20, 0, 20, 45, 45),
-            ("zero_comp", 20, 30, 20, 55, 25),
+            ("system_cancel", 20, 30, 20, 55, 25),
         ]
         for kind, h1, m1, h2, m2, mins in samples:
             t = rng.choice(vn_teachers)
@@ -477,19 +478,17 @@ class MockDashboard:
     def _append_cancel_record(self, kind, teacher, st, en, mins, add_to_sub_pool=True, race_taken=False, seed_init=False):
         self.cancel_seq += 1
         cbid = str(self.cancel_seq)
-        if kind == "student_100":
-            status_txt, note, inc, rev = "Hủy do học viên", "100% Compensation", 200000, 200000
-        elif kind == "student_50":
-            status_txt, note, inc, rev = "Hủy do học viên", "50% Compensation", 0, 100000
-        elif kind == "ops_fake":
-            # Kịch bản nghiệp vụ then chốt: text vẫn ghi "Hủy do học viên" nhưng Revenue = 0, Income > 0!
-            status_txt, note, inc, rev = "Hủy do học viên", "100% Compensation", 200000, 0
+        if kind == "student_cancel":
+            status_txt, by = "Hủy do học viên", "student"
+        elif kind == "staff_mislabeled":
+            # Tình huống then chốt: lý do hiển thị ghi "học viên" nhưng người bấm hủy là nhân viên
+            status_txt, by = "Hủy do học viên", "staff"
         elif kind == "teacher_cancel":
-            status_txt, note, inc, rev = "Hủy do giáo viên", "No Compensation", 0, 0
-        elif kind == "zero_comp":
-            status_txt, note, inc, rev = "Hủy do học viên", "0% Compensation", 0, 0
-        else:  # pending_money
-            status_txt, note, inc, rev = "Hủy do học viên", "", 0, 0
+            status_txt, by = "Hủy do giáo viên", "teacher"
+        elif kind == "system_cancel":
+            status_txt, by = "Hủy do hệ thống", "system"
+        else:  # chưa ghi nhận người hủy
+            status_txt, by = "Hủy do học viên", ""
 
         rec = {
             "bid": cbid,
@@ -503,9 +502,7 @@ class MockDashboard:
             "teacher_name": teacher["name"],
             "nationality": teacher["nationality"],
             "status_text": status_txt,
-            "note": note,
-            "income": inc,
-            "revenue": rev,
+            "cancelled_by": by,
             "kind": kind,
         }
         self.cancelled_feed.insert(0, rec)
@@ -517,7 +514,7 @@ class MockDashboard:
             tag_nat = "" if teacher["nationality"] == "Vietnamese" else f" ({teacher['nationality'].upper()})"
             item = {
                 "id": str(teacher["id"]),
-                "text": f"{teacher['name']} - SUB COVER {mins} MINS{tag_nat}",
+                "text": f"{teacher['name']} - SUBSTITUTE {mins} MINS{tag_nat}",
                 "added_at": time.time(),
                 "race_taken": race_taken,
                 "assigned": False,
@@ -529,7 +526,7 @@ class MockDashboard:
         if not seed_init:
             self.record_server_event(
                 "info",
-                f"Sự kiện hủy #{cbid} ({st:%H:%M}-{en:%H:%M}, {mins}m): GV {teacher['name']} | {status_txt} | Inc={inc:,} Rev={rev:,}",
+                f"Sự kiện hủy #{cbid} ({st:%H:%M}-{en:%H:%M}, {mins}m): GV {teacher['name']} | {status_txt} | Người hủy: {CANCELLED_BY_LABEL.get(by, 'chưa rõ')}",
             )
         return rec
 
@@ -591,14 +588,14 @@ class MockDashboard:
             teacher = self.rng.choice(pool)
 
             race_taken = (scenario == "race_loss")
-            cancel_kind = "student_100" if scenario == "race_loss" else scenario
+            cancel_kind = "student_cancel" if scenario == "race_loss" else scenario
             rec = self._append_cancel_record(
                 cancel_kind, teacher, target_b["start"], target_b["end"], target_b["mins"],
                 add_to_sub_pool=True, race_taken=race_taken,
             )
             return {
                 "ok": True,
-                "msg": f"Đã bắn sự kiện [{scenario}] cho GV {teacher['name']} ({target_b['start']:%H:%M}-{target_b['end']:%H:%M}, {target_b['mins']}m)",
+                "msg": f"Đã tạo tình huống cho GV {teacher['name']} ({target_b['start']:%H:%M}-{target_b['end']:%H:%M}, {target_b['mins']}m)",
                 "cancel_id": rec["bid"],
             }
 
@@ -703,9 +700,7 @@ class MockDashboard:
                         "teacher_id": r["teacher_id"],
                         "teacher_name": r["teacher_name"],
                         "status_text": r["status_text"],
-                        "note": r["note"],
-                        "income": r["income"],
-                        "revenue": r["revenue"],
+                        "cancelled_by": r["cancelled_by"],
                     })
                 return {"items": rows[:30]}
             return {"items": []}
@@ -837,7 +832,7 @@ class MockDashboard:
 
             cancels = []
             for r in self.cancelled_feed[:25]:
-                v, det = classify_cancel_rule(r["status_text"], r["note"], r["income"], r["revenue"])
+                v, det = classify_cancel_rule(r["status_text"], r["cancelled_by"])
                 cancels.append({
                     "bid": r["bid"],
                     "created_at": r["created_at"],
@@ -845,9 +840,7 @@ class MockDashboard:
                     "teacher_id": r["teacher_id"],
                     "teacher_name": r["teacher_name"],
                     "status_text": r["status_text"],
-                    "note": r["note"],
-                    "income": r["income"],
-                    "revenue": r["revenue"],
+                    "cancelled_by": r["cancelled_by"],
                     "verdict": v,
                     "detail": det,
                 })
@@ -1048,7 +1041,7 @@ class MockDashboard:
                 h1, m1, h2, m2, mins, _ = slot_map.get(skey, slot_map["19:00-19:45|45"])
                 st = datetime(today.year, today.month, today.day, h1, m1)
                 en = datetime(today.year, today.month, today.day, h2, m2)
-                kind = payload.get("kind") or "student_100"
+                kind = payload.get("kind") or "student_cancel"
                 tid_raw = str(payload.get("teacher_id") or "").strip()
                 teacher = self.teachers.get(int(tid_raw)) if tid_raw.isdigit() else None
                 if not teacher:
@@ -1057,7 +1050,7 @@ class MockDashboard:
                     pool = [t for t in vn if str(t["id"]) not in recent] or vn
                     teacher = self.rng.choice(pool)
                 race_taken = (kind == "race_loss")
-                cancel_kind = "student_100" if race_taken else kind
+                cancel_kind = "student_cancel" if race_taken else kind
                 rec = self._append_cancel_record(
                     cancel_kind, teacher, st, en, mins,
                     add_to_sub_pool=True, race_taken=race_taken,
@@ -1065,7 +1058,7 @@ class MockDashboard:
                 return {
                     "ok": True,
                     "cancel_id": rec["bid"],
-                    "msg": f"Đã ghi nhận ca hủy #{rec['bid']} ({kind}) · GV {teacher['name']} · {st:%H:%M}–{en:%H:%M}",
+                    "msg": f"Đã ghi nhận ca hủy #{rec['bid']} · GV {teacher['name']} · {st:%H:%M}–{en:%H:%M}",
                 }
 
             return {"ok": False, "msg": "Hành động không hỗ trợ"}
@@ -1603,34 +1596,24 @@ def start_finder_job(p):
 
 
 # =====================================================================================
-#  TOOL 3: HISTORY-FIRST RADAR + JSON RADAR + AUTO-ASSIGN (từ rate_v57_ultra.py)
+#  TOOL 3: HISTORY-FIRST RADAR + JSON RADAR + AUTO-ASSIGN
 # =====================================================================================
-STUDENT_CANCEL_PHRASES = ["HỦY DO HỌC VIÊN", "HỌC VIÊN HỦY", "HV HỦY", "STUDENT CANCEL"]
-NON_STUDENT_CANCEL_PHRASES = [
-    "HỦY DO GIÁO VIÊN", "GIÁO VIÊN HỦY", "GV HỦY", "HỦY DO NHÂN VIÊN",
-    "NHÂN VIÊN HỦY", "HỦY DO HỆ THỐNG", "NO COMPENSATION", "FREE CANCELLATION",
-]
-ZERO_COMP_RE = re.compile(r"(?<!\d)0%\s*COMPENSATION", re.I)
+CANCELLED_BY_LABEL = {"student": "Học viên", "staff": "Nhân viên", "teacher": "Giáo viên", "system": "Hệ thống"}
 
 
-def classify_cancel_rule(status_text, note, income, revenue):
-    """Quy tắc nghiệp vụ Sạch Lịch Sử (Revenue vs Income)."""
-    txt = norm_cancel(f"{status_text} {note}")
-    if ZERO_COMP_RE.search(txt):
-        return "BLOCKED", "0% COMPENSATION — không bù rate"
-    for bad in NON_STUDENT_CANCEL_PHRASES:
-        if bad in txt:
-            return "BLOCKED", f"{bad} — không phải học viên hủy"
-
-    rev = int(revenue or 0)
-    inc = int(income or 0)
-    money_tag = f"Inc:{inc:,} | Rev:{rev:,}"
-    if rev > 0:
-        tag = "50% Comp" if inc == 0 else "100% Comp"
-        return "STUDENT", f"HV HỦY ({tag} · {money_tag})"
-    if inc > 0:
-        return "BLOCKED", f"NHÂN VIÊN HỦY ({money_tag})"
-    return "PENDING_MONEY", f"CHƯA CÓ REVENUE ({money_tag})"
+def classify_cancel_rule(status_text, cancelled_by):
+    """Quy tắc đơn giản hóa cho bản demo: chỉ nhận ca do chính học viên hủy."""
+    if cancelled_by == "student":
+        return "STUDENT", "HỌC VIÊN HỦY (người hủy khớp lý do hiển thị)"
+    if cancelled_by == "staff":
+        if "học viên" in str(status_text).lower():
+            return "BLOCKED", "NHÂN VIÊN HỦY (lý do hiển thị ghi học viên)"
+        return "BLOCKED", "NHÂN VIÊN HỦY"
+    if cancelled_by == "teacher":
+        return "BLOCKED", "GIÁO VIÊN HỦY (không phải học viên hủy)"
+    if cancelled_by == "system":
+        return "BLOCKED", "HỆ THỐNG HỦY (không phải học viên hủy)"
+    return "PENDING", "CHƯA RÕ NGƯỜI HỦY"
 
 
 class RadarEngine:
@@ -1741,18 +1724,18 @@ class RadarEngine:
             self.known_slot_tids.clear()
             self.stats = self._empty_stats()
 
-        self.log("info", "🚀 Khởi động HISTORY-FIRST RADAR (History Radar + JSON Radar song song trên Mock Server).")
+        self.log("info", "🚀 Bắt đầu theo dõi (hai luồng quét song song trên Mock Server).")
         self.sync_bookings_from_mock()
 
         # Seed các ca hủy có sẵn để không bắn nhầm ca cũ
         try:
             data, _ = self._http_get("/mock/booking/list", {"status": "7"})
             for r in data.get("items") or []:
-                v, det = classify_cancel_rule(r["status_text"], r["note"], r["income"], r["revenue"])
+                v, det = classify_cancel_rule(r["status_text"], r["cancelled_by"])
                 with self.lock:
                     self.handled_cancels.add((r["bid"], r["teacher_id"]))
                     self.verified_cancel[(r["teacher_id"], r["start"], r["end"])] = (v, f"#{r['bid']} {det}")
-            self.log("info", f"🧠 Nạp RAM Cache ban đầu xong ({len(data.get('items') or [])} ca hủy lịch sử).")
+            self.log("info", f"🧠 Đã nạp ca hủy trước đó ({len(data.get('items') or [])} ca hủy lịch sử).")
         except Exception:
             pass
 
@@ -1768,7 +1751,7 @@ class RadarEngine:
             self.running = False
             self.auto_sim = False
             self.stop_ev.set()
-        self.log("warn", "🛑 Đã dừng Radar.")
+        self.log("warn", "🛑 Đã dừng theo dõi.")
 
     def set_auto_sim(self, enabled):
         with self.lock:
@@ -1799,7 +1782,7 @@ class RadarEngine:
         b = cands[0]
         with self.lock:
             self.stats["assign_try"] += 1
-        self.log("trigger", f"⚡ [{source_tag}] Phát hiện {tname} (#{tid}) ✅ {verify_det} → bắn POST gán vào BK #{b['id']}!")
+        self.log("trigger", f"⚡ [{source_tag}] Phát hiện {tname} (#{tid}) ✅ {verify_det} → gửi lệnh gán vào BK #{b['id']}!")
 
         try:
             res, ms = self._http_post("/mock/booking/assign-teacher", {
@@ -1846,7 +1829,7 @@ class RadarEngine:
                     self.stats["avg_hist_ms"] = round(ms_sum / self.stats["hist_polls"], 1)
                 for r in data.get("items") or []:
                     ev_key = (r["bid"], r["teacher_id"])
-                    verdict, det = classify_cancel_rule(r["status_text"], r["note"], r["income"], r["revenue"])
+                    verdict, det = classify_cancel_rule(r["status_text"], r["cancelled_by"])
                     with self.lock:
                         self.verified_cancel[(r["teacher_id"], r["start"], r["end"])] = (verdict, f"#{r['bid']} {det}")
                         if ev_key in self.handled_cancels:
@@ -1866,7 +1849,7 @@ class RadarEngine:
                                 self.stats["blocked_ops"] += 1
                             else:
                                 self.stats["blocked_other"] += 1
-                        self.log("block", f"🛡️ [SẠCH LỊCH SỬ] CHẶN {r['teacher_name']} (#{r['teacher_id']}) ca hủy #{r['bid']} → {det}")
+                        self.log("block", f"🛡️ [KIỂM TRA CA HỦY] CHẶN {r['teacher_name']} (#{r['teacher_id']}) ca hủy #{r['bid']} → {det}")
             except HTTPError as e:
                 if e.code == 429:
                     self.log("warn", "🚧 History Radar gặp HTTP 429 → tự giảm nhịp chờ 2.5s...")
@@ -1963,14 +1946,14 @@ class RadarEngine:
                             b["teacher_name"] = ""
                             b["stable_since"] = 0.0
                             b["last_note"] = f"Nhân viên vừa gỡ {old_name} → đã cấm tạm GV & quét lại"
-                            self.log("err", f"😡 [BK #{b['id']}] Ops đã GỠ GV {old_name} (#{old_tid})! Cấm tạm GV 45s & đưa booking quay lại WATCHING.")
+                            self.log("err", f"↩️ [BK #{b['id']}] Nhân viên đã GỠ GV {old_name} (#{old_tid})! Cấm tạm GV 45s & đưa booking quay lại WATCHING.")
                 except Exception:
                     pass
             self.stop_ev.wait(2.0)
 
     def _autosim_loop(self):
         """Khi bật Auto-Sim, cứ mỗi 3.5 giây tự bắn 1 sự kiện ngẫu nhiên để quay video liên tục."""
-        bag = ["student_100", "ops_fake", "student_50", "teacher_cancel", "race_loss", "student_100", "zero_comp"]
+        bag = ["student_cancel", "staff_mislabeled", "student_cancel", "teacher_cancel", "race_loss", "student_cancel", "system_cancel"]
         while not self.stop_ev.is_set():
             if self.auto_sim:
                 with self.lock:
@@ -1996,13 +1979,12 @@ class RadarEngine:
         with MOCK.lock:
             cancels = []
             for r in MOCK.cancelled_feed[:16]:
-                v, det = classify_cancel_rule(r["status_text"], r["note"], r["income"], r["revenue"])
+                v, det = classify_cancel_rule(r["status_text"], r["cancelled_by"])
                 cancels.append({
                     "bid": r["bid"], "created_at": r["created_at"],
                     "slot": f"{r['start']:%H:%M}–{r['end']:%H:%M} ({r['mins']}m)",
                     "teacher_id": r["teacher_id"], "teacher_name": r["teacher_name"],
-                    "status_text": r["status_text"], "note": r["note"],
-                    "income": r["income"], "revenue": r["revenue"],
+                    "status_text": r["status_text"], "cancelled_by": r["cancelled_by"],
                     "verdict": v, "detail": det,
                 })
         return {
@@ -2158,7 +2140,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     </div>
     <div class="hdr-actions">
       <a class="btn btn-green btn-sm" id="btn_split_link" href="/" target="_top" style="text-decoration:none">◫ Xem chia đôi 50/50</a>
-      <a class="btn btn-ghost btn-sm" id="btn_company_link" href="/company-dashboard" target="kyna_lms" style="text-decoration:none">🏢 Mở hệ thống LMS giả lập</a>
+      <a class="btn btn-ghost btn-sm" id="btn_company_link" href="/company-dashboard" target="mock_lms" style="text-decoration:none">🏢 Mở hệ thống LMS giả lập</a>
       <button class="btn btn-amber btn-sm" id="hdr_429" onclick="trigger429()">⚡ Giả lập quá tải (8s)</button>
       <button class="btn btn-ghost btn-sm" id="hdr_reset" onclick="resetWorld()">↻ Tạo dữ liệu mới</button>
     </div>
@@ -2304,13 +2286,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
       </div>
       <div class="scenario-bar">
         <span class="small" style="align-self:center;font-weight:600;margin-right:4px">Thử một tình huống:</span>
-        <button class="btn btn-ghost btn-sm" onclick="inject('student_100')">✅ Học viên hủy sát giờ → công cụ nhận ca</button>
-        <button class="btn btn-ghost btn-sm" onclick="inject('student_50')">✅ Học viên hủy (tính 50%) → công cụ nhận ca</button>
-        <button class="btn btn-ghost btn-sm" onclick="inject('ops_fake')">🛡️ Nhân viên hủy nhưng hiện là học viên hủy → công cụ chặn</button>
+        <button class="btn btn-ghost btn-sm" onclick="inject('student_cancel')">✅ Học viên hủy sát giờ → công cụ nhận ca</button>
+        <button class="btn btn-ghost btn-sm" onclick="inject('staff_mislabeled')">🛡️ Nhân viên hủy nhưng hiện là học viên hủy → công cụ chặn</button>
         <button class="btn btn-ghost btn-sm" onclick="inject('teacher_cancel')">🛡️ Giáo viên hủy → công cụ bỏ qua</button>
-        <button class="btn btn-ghost btn-sm" onclick="inject('zero_comp')">🛡️ Ca hủy không được tính bù → công cụ bỏ qua</button>
+        <button class="btn btn-ghost btn-sm" onclick="inject('system_cancel')">🛡️ Hệ thống tự hủy lớp → công cụ bỏ qua</button>
         <button class="btn btn-ghost btn-sm" onclick="inject('race_loss')">⚡ Giáo viên bị người khác gán trước</button>
-        <button class="btn btn-ghost btn-sm" onclick="inject('ops_remove')">😡 Nhân viên gỡ giáo viên vừa gán → công cụ theo dõi lại</button>
+        <button class="btn btn-ghost btn-sm" onclick="inject('ops_remove')">↩️ Nhân viên gỡ giáo viên vừa gán → công cụ theo dõi lại</button>
         <button class="btn btn-ghost btn-sm" onclick="inject('add_booking')">➕ Thêm một lớp mới cần giáo viên</button>
       </div>
     </div>
@@ -2329,9 +2310,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
         </div>
         <div class="card">
           <h2>Các ca hủy mới nhất và quyết định của công cụ</h2>
-          <div class="sub">Quy tắc: <b>Revenue &gt; 0</b> → NHẬN (học viên hủy thật) · <b>Income &gt; 0 và Revenue = 0</b> → CHẶN (nhân viên hủy).</div>
+          <div class="sub">Quy tắc: <b>Người hủy là học viên</b> → NHẬN. <b>Người hủy là nhân viên, giáo viên hoặc hệ thống</b> → KHÔNG NHẬN, dù lý do hiển thị ghi gì.</div>
           <div style="overflow-x:auto">
-            <table><thead><tr><th>Ca hủy</th><th>GV &amp; Giờ</th><th>Trạng thái hiển thị</th><th>Rev / Inc</th><th>Phán quyết</th></tr></thead>
+            <table><thead><tr><th>Ca hủy</th><th>GV &amp; Giờ</th><th>Lý do hiển thị</th><th>Người thực hiện hủy</th><th>Quyết định</th></tr></thead>
             <tbody id="r_cancels"></tbody></table>
           </div>
         </div>
@@ -2388,7 +2369,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <div>
           <h2>Danh sách giáo viên mẫu</h2>
-          <div class="sub" style="margin-bottom:0">Muốn xem và sửa trực tiếp lịch 7 ngày của từng giáo viên? Mở <a href="/company-dashboard" target="kyna_lms" style="color:#2563eb;font-weight:600">hệ thống LMS giả lập</a>.</div>
+          <div class="sub" style="margin-bottom:0">Muốn xem và sửa trực tiếp lịch 7 ngày của từng giáo viên? Mở <a href="/company-dashboard" target="mock_lms" style="color:#2563eb;font-weight:600">hệ thống LMS giả lập</a>.</div>
         </div>
       </div>
       <div style="max-height:240px;overflow:auto;margin-top:10px">
@@ -2447,7 +2428,7 @@ const TOURS = {
     showTab('p2'); window.scrollTo({top:0, behavior:'smooth'});
     await ensureRadar();
     tourSay('Bước 1/4 · Công cụ đang theo dõi danh sách ca hủy và lịch trống của giáo viên theo thời gian thực.', $('r_start').parentElement); if (!await tw(7500, tk)) return;
-    tourSay('Bước 2/4 · Khi có ca hủy, công cụ kiểm tra Revenue và Income để chỉ nhận ca do học viên hủy thật, rồi gán giáo viên dạy thay.', $('r_cancels').closest('.card')); if (!await tw(8000, tk)) return;
+    tourSay('Bước 2/4 · Khi có ca hủy, công cụ kiểm tra ai là người thực hiện hủy, chỉ nhận ca do học viên hủy, rồi gán giáo viên dạy thay.', $('r_cancels').closest('.card')); if (!await tw(8000, tk)) return;
     tourSay('Bước 3/4 · Giờ cao điểm hệ thống quá tải (HTTP 429)? Công cụ tự giảm tốc độ truy vấn để không làm nghẽn hệ thống.', $('r_kpis')); trigger429(); if (!await tw(10000, tk)) return;
     tourSay('Bước 4/4 · Xong! Bạn có thể tự bấm thử các nút trên màn hình, hoặc sang tab Tìm giáo viên cố định nhiều tuần.', $('r_console').closest('.card')); await tw(8000, tk);
   },
@@ -2646,6 +2627,7 @@ async function inject(scenario){
   pollRadar();
 }
 
+const BY_LABEL = {student:'Học viên', staff:'Nhân viên', teacher:'Giáo viên', system:'Hệ thống'};
 async function pollRadar(){
   try {
     const d = await (await fetch('/api/radar/state')).json();
@@ -2678,12 +2660,12 @@ async function pollRadar(){
 
     $('r_cancels').innerHTML = d.cancels.map(c => {
       const tone = c.verdict === 'STUDENT' ? 'good' : (c.verdict === 'BLOCKED' ? 'bad' : 'warn');
-      const lbl = c.verdict === 'STUDENT' ? 'BẮT (HV HỦY)' : (c.verdict === 'BLOCKED' ? 'CHẶN' : 'CHỜ');
+      const lbl = c.verdict === 'STUDENT' ? 'NHẬN' : (c.verdict === 'BLOCKED' ? 'CHẶN' : 'CHỜ');
       return `<tr>
         <td><b>#${c.bid}</b><div class="small">${c.created_at}</div></td>
         <td><b>${c.teacher_name}</b><div class="small">${c.slot}</div></td>
-        <td>${c.status_text}<div class="small">${c.note || '—'}</div></td>
-        <td>Rev: <b>${fmt(c.revenue)}</b><br><span class="small">Inc: ${fmt(c.income)}</span></td>
+        <td>${c.status_text}</td>
+        <td><b>${BY_LABEL[c.cancelled_by] || 'Chưa rõ'}</b></td>
         <td><span class="pill ${tone}">${lbl}</span><div class="small">${c.detail}</div></td>
       </tr>`;
     }).join('');
@@ -2889,7 +2871,7 @@ COMPANY_DASHBOARD_HTML = r"""<!DOCTYPE html>
       <span class="pill-mock" id="c_seed">MOCK SANDBOX</span>
       <div class="ext-links" style="display:flex;gap:6px">
         <a class="btn btn-ghost btn-sm" href="/" style="text-decoration:none">◫ Xem chia đôi 50/50</a>
-        <a class="btn btn-ghost btn-sm" href="/studio" target="kyna_tool" style="text-decoration:none">🤖 Mở công cụ tự động</a>
+        <a class="btn btn-ghost btn-sm" href="/studio" target="ops_tool" style="text-decoration:none">🤖 Mở công cụ tự động</a>
       </div>
     </div>
   </div>
@@ -2952,7 +2934,7 @@ COMPANY_DASHBOARD_HTML = r"""<!DOCTYPE html>
 
   <!-- TAB 2: OPS DESK -->
   <div class="pane" id="t_ops">
-    <div class="how"><div class="how-h">Tab này dùng để làm gì?</div><div class="how-what">Đây là nơi nhân viên vận hành ghi nhận các ca học bị hủy và tạo lớp mới. Bạn có thể đóng vai nhân viên để tạo tình huống, rồi xem công cụ tự động xử lý.</div><div class="how-steps">Cách thử: ① Chọn Loại hủy: Học viên hủy thì công cụ sẽ nhận ca, Nhân viên hủy giả dạng thì công cụ sẽ chặn ② Bấm Ghi nhận ca hủy ③ Xem ca hủy xuất hiện ở bảng bên dưới. Nếu công cụ tự động đang bật theo dõi, giáo viên dạy thay sẽ tự được gán.</div><button type="button" class="gbtn how-btn c-tour-btn" onclick="cTour()">▶ Xem demo tab này</button></div>
+    <div class="how"><div class="how-h">Tab này dùng để làm gì?</div><div class="how-what">Đây là nơi nhân viên vận hành ghi nhận các ca học bị hủy và tạo lớp mới. Bạn có thể đóng vai nhân viên để tạo tình huống, rồi xem công cụ tự động xử lý.</div><div class="how-steps">Cách thử: ① Chọn Loại hủy: Học viên hủy thì công cụ sẽ nhận ca, Nhân viên hủy nhưng ghi lý do học viên thì công cụ sẽ chặn ② Bấm Ghi nhận ca hủy ③ Xem ca hủy xuất hiện ở bảng bên dưới. Nếu công cụ tự động đang bật theo dõi, giáo viên dạy thay sẽ tự được gán.</div><button type="button" class="gbtn how-btn c-tour-btn" onclick="cTour()">▶ Xem demo tab này</button></div>
     <div class="grid2">
       <div class="card">
         <h2>Tạo một ca hủy (đóng vai nhân viên vận hành)</h2>
@@ -2969,14 +2951,13 @@ COMPANY_DASHBOARD_HTML = r"""<!DOCTYPE html>
         </div>
         <div class="toolbar">
           <div class="field" style="flex:1;min-width:220px">
-            <label>Loại hủy (Revenue vs Income)</label>
+            <label>Loại hủy (lý do hiển thị / người thực hiện)</label>
             <select id="o_ckind">
-              <option value="student_100">✅ Học viên hủy · 100% Comp (Rev &gt; 0, Inc &gt; 0)</option>
-              <option value="student_50">✅ Học viên hủy · 50% Comp (Rev &gt; 0, Inc = 0)</option>
-              <option value="ops_fake">🛡️ Nhân viên hủy giả dạng "HV hủy" (Rev = 0, Inc &gt; 0)</option>
-              <option value="teacher_cancel">🛡️ Giáo viên hủy (No Comp · Rev = 0)</option>
-              <option value="zero_comp">🛡️ 0% Compensation (Rev = 0)</option>
-              <option value="race_loss">⚡ HV hủy nhưng GV bị tranh mất (Race Condition)</option>
+              <option value="student_cancel">✅ Học viên hủy sát giờ</option>
+              <option value="staff_mislabeled">🛡️ Nhân viên hủy nhưng ghi lý do "học viên"</option>
+              <option value="teacher_cancel">🛡️ Giáo viên hủy</option>
+              <option value="system_cancel">🛡️ Hệ thống tự hủy</option>
+              <option value="race_loss">⚡ Học viên hủy nhưng giáo viên đã bị người khác gán trước</option>
             </select>
           </div>
           <button class="btn btn-amber" onclick="opsCancel()">⚡ Ghi nhận ca hủy</button>
@@ -3021,7 +3002,7 @@ COMPANY_DASHBOARD_HTML = r"""<!DOCTYPE html>
       <div class="desc">Đây là dữ liệu gốc mà công cụ tự động đọc liên tục qua HTTP.</div>
       <div style="overflow-x:auto">
         <table class="data">
-          <thead><tr><th>Mã hủy</th><th>Giáo viên &amp; Giờ</th><th>Lý do hiển thị</th><th>Revenue / Income</th><th>Phân loại</th></tr></thead>
+          <thead><tr><th>Mã hủy</th><th>Giáo viên &amp; Giờ</th><th>Lý do hiển thị</th><th>Người thực hiện hủy</th><th>Phân loại</th></tr></thead>
           <tbody id="o_cancels"></tbody>
         </table>
       </div>
@@ -3070,9 +3051,9 @@ const CTOUR = {
   },
   async t_ops(tk){
     cSay('Bước 1/3 · Ghi nhận ca hủy: bạn đóng vai nhân viên vận hành và chuẩn bị ghi nhận một ca hủy do học viên.', $('o_ckind').closest('.card')); if (!await ctw(3500, tk)) return;
-    $('o_ckind').value = 'student_100'; await opsCancel();
+    $('o_ckind').value = 'student_cancel'; await opsCancel();
     cSay('Bước 2/3 · Ca hủy đã được ghi nhận và xuất hiện ở bảng bên dưới.', $('o_cancels').closest('.card')); $('o_cancels').closest('.card').scrollIntoView({behavior:'smooth', block:'center'}); if (!await ctw(6000, tk)) return;
-    cSay('Bước 3/3 · Nếu công cụ tự động đang bật theo dõi, nó sẽ thấy ca này và gán giáo viên dạy thay trong chưa tới 1 giây. Thử loại Nhân viên hủy giả dạng để xem công cụ chặn.', $('o_bookings').closest('.card')); await ctw(8000, tk);
+    cSay('Bước 3/3 · Nếu công cụ tự động đang bật theo dõi, nó sẽ thấy ca này và gán giáo viên dạy thay trong chưa tới 1 giây. Thử loại Nhân viên hủy nhưng ghi lý do học viên để xem công cụ chặn.', $('o_bookings').closest('.card')); await ctw(8000, tk);
   },
   async t_pri(tk){
     cSay('Bước 1/2 · Mỗi dòng là hồ sơ của một học viên học linh hoạt và giáo viên đang gắn trong hồ sơ.', $('p_rows').closest('.card')); if (!await ctw(4500, tk)) return;
@@ -3261,9 +3242,9 @@ async function refreshOverview(){
     $('o_cancels').innerHTML = d.cancels.map(c => `<tr>
       <td><b>#${c.bid}</b><div class="small">${c.created_at}</div></td>
       <td><b>${c.teacher_name}</b><div class="small">${c.slot}</div></td>
-      <td>${c.status_text}<div class="small">${c.note || '—'}</div></td>
-      <td>Rev: <b>${fmt(c.revenue)}</b><br><span class="small">Inc: ${fmt(c.income)}</span></td>
-      <td><span class="pill ${c.verdict==='STUDENT'?'p-assigned':(c.verdict==='BLOCKED'?'p-bad':'p-warn')}">${c.verdict==='STUDENT'?'HỢP LỆ (SUB COVER)':'KHÔNG SUB COVER'}</span></td>
+      <td>${c.status_text}</td>
+      <td><b>${({student:'Học viên', staff:'Nhân viên', teacher:'Giáo viên', system:'Hệ thống'})[c.cancelled_by] || 'Chưa rõ'}</b></td>
+      <td><span class="pill ${c.verdict==='STUDENT'?'p-assigned':(c.verdict==='BLOCKED'?'p-bad':'p-warn')}">${c.verdict==='STUDENT'?'HỢP LỆ':'KHÔNG HỢP LỆ'}</span></td>
     </tr>`).join('');
 
     $('o_sync').textContent = 'Đồng bộ lúc ' + new Date().toLocaleTimeString('vi-VN');
@@ -3628,7 +3609,7 @@ async function demoCancel(tk){
   L.document.querySelector('.ntab[data-t="t_ops"]').click();
   if (!await say(tk, sv('Bước 3/8 · Bên trái, nhân viên vận hành mở mục Ghi nhận ca hủy và chọn loại hủy: Học viên hủy sát giờ.', 'Step 3/8 · On the left, a staff member opens Record cancellation and picks the type: student cancels at short notice.'),
     {act: [eL('o_ckind')], a: 'left'})) return;
-  eL('o_ckind').value = 'student_100';
+  eL('o_ckind').value = 'student_cancel';
   if (!await say(tk, sv('Bước 4/8 · Rồi bấm nút Ghi nhận ca hủy. Ca hủy được lưu vào hệ thống LMS.', 'Step 4/8 · Then click Record cancellation. The cancellation is saved in the LMS.'),
     {act: [formBtn(L, 'opsCancel()')], a: 'left', min: 6000})) return;
   await L.opsCancel();
@@ -3636,10 +3617,10 @@ async function demoCancel(tk){
     {act: [cardOf(eL('o_cancels'))], a: 'left', cmp: [cardOf(eT('r_cancels'))], c: 'right'})) return;
   if (!await say(tk, sv('Bước 6/8 · Công cụ kiểm tra: học viên hủy thật nên hợp lệ, và gán giáo viên dạy thay trong chưa tới 1 giây (dòng GÁN THÀNH CÔNG trong nhật ký, khung cam). Đối chiếu: tên giáo viên vừa được gán hiện ở bảng lớp bên trái (khung xanh).', 'Step 6/8 · The tool checks it: a genuine student cancellation is valid, so it assigns a substitute teacher in under 1 second (the ASSIGNED line in the log, orange). Compare: the assigned teacher name appears in the class table on the left (green).'),
     {act: [cardOf(eT('r_console'))], a: 'right', cmp: [cardOf(eL('o_bookings'))], c: 'left', min: 14000})) return;
-  if (!await say(tk, sv('Bước 7/8 · Thử tình huống thứ hai: nhân viên hủy nhưng hệ thống hiển thị là học viên hủy. Bên trái, chọn loại này rồi ghi nhận.', 'Step 7/8 · Now a second case: staff cancelled, but the system shows it as a student cancellation. On the left, pick this type and record it.'),
+  if (!await say(tk, sv('Bước 7/8 · Thử tình huống thứ hai: nhân viên hủy nhưng lý do hiển thị là học viên hủy. Bên trái, chọn loại này rồi ghi nhận.', 'Step 7/8 · Now a second case: staff cancelled, but the displayed reason says student. On the left, pick this type and record it.'),
     {act: [eL('o_ckind')], a: 'left'})) return;
-  eL('o_ckind').value = 'ops_fake'; await L.opsCancel();
-  if (!await say(tk, sv('Bước 8/8 · Công cụ đối chiếu doanh thu và thu nhập, thấy đây là ca nhân viên hủy nên CHẶN, không gán giáo viên (nhật ký, khung cam). Đối chiếu: cột Phân loại của ca hủy mới ở bảng bên trái (khung xanh).', 'Step 8/8 · The tool compares revenue and income, sees this is a staff cancellation and BLOCKS it, assigning no teacher (log, orange). Compare: the Type column of the new cancellation in the table on the left (green).'),
+  eL('o_ckind').value = 'staff_mislabeled'; await L.opsCancel();
+  if (!await say(tk, sv('Bước 8/8 · Công cụ thấy lý do ghi là học viên nhưng người thực hiện hủy là nhân viên nên CHẶN, không gán giáo viên (nhật ký, khung cam). Đối chiếu: cột Phân loại của ca hủy mới ở bảng bên trái (khung xanh).', 'Step 8/8 · The tool sees that the reason says student but a staff member made the cancellation, so it BLOCKS it, assigning no teacher (log, orange). Compare: the Type column of the new cancellation in the table on the left (green).'),
     {act: [cardOf(eT('r_console'))], a: 'right', cmp: [cardOf(eL('o_cancels'))], c: 'left', min: 12000})) return;
   await say(tk, sv('Xong! Bạn có thể tự thao tác ở từng bên, hoặc chạy Demo 2.', 'Done! Try each side yourself, or run Demo 2.'), {min: 5000});
 }
@@ -3782,14 +3763,14 @@ I18N_SCRIPT = r"""<script>
     "Bước 4/4 · Bảng này ghi lại từng yêu cầu thật mà công cụ đã gửi, kèm mã trạng thái và thời gian phản hồi.": "Step 4/4 · This table records every real request the tool sent, with status code and response time.",
     "Đây là hệ thống LMS giả lập của công ty (100% dữ liệu mẫu). Bạn đóng vai nhân viên vận hành: sửa lịch hoặc tạo ca hủy ở đây, rồi mở công cụ tự động để xem nó phản ứng. Bấm nút bên phải để xem tab đang mở tự chạy khoảng 30 giây.": "This is the company mock LMS (100% sample data). You play an operations staff member: edit calendars or create a cancellation here, then open the automation tool to see the tool react. Click the button to watch the open tab run by itself for about 30 seconds.",
     "Cách thử: ① Chọn một giáo viên và một tuần ② Bấm vào một ô 30 phút để đổi trạng thái (trống, mở lịch, phụ huynh chỉ định, học linh hoạt) ③ Công cụ tự động đọc đúng dữ liệu bạn vừa sửa.": "How to try: 1. Pick a teacher and a week 2. Click a 30-minute cell to change its status (empty, open, parent-requested, flexible) 3. The automation tool reads exactly the data you just changed.",
-    "Cách thử: ① Chọn Loại hủy: Học viên hủy thì công cụ sẽ nhận ca, Nhân viên hủy giả dạng thì công cụ sẽ chặn ② Bấm Ghi nhận ca hủy ③ Xem ca hủy xuất hiện ở bảng bên dưới. Nếu công cụ tự động đang bật theo dõi, giáo viên dạy thay sẽ tự được gán.": "How to try: 1. Choose a cancellation type: a student cancel is accepted by the tool, a disguised staff cancel is blocked 2. Click Record cancellation 3. See it appear in the table below. If the automation tool is tracking, a substitute teacher is assigned automatically.",
+    "Cách thử: ① Chọn Loại hủy: Học viên hủy thì công cụ sẽ nhận ca, Nhân viên hủy nhưng ghi lý do học viên thì công cụ sẽ chặn ② Bấm Ghi nhận ca hủy ③ Xem ca hủy xuất hiện ở bảng bên dưới. Nếu công cụ tự động đang bật theo dõi, giáo viên dạy thay sẽ tự được gán.": "How to try: 1. Choose a cancellation type: a student cancel is accepted by the tool, a disguised staff cancel is blocked 2. Click Record cancellation 3. See it appear in the table below. If the automation tool is tracking, a substitute teacher is assigned automatically.",
     "Cách thử: gõ mã học viên hoặc tên giáo viên vào ô lọc để tìm một dòng. Cột Nguồn cài đặt cho biết hệ thống tự xếp (có thể lấy ca) hay nhân viên đặt (cần kiểm tra kỹ).": "How to try: type a student code or teacher name in the filter to find a row. The Source column shows whether the system arranged it (the slot can be taken) or staff set it (check carefully).",
     "Bước 1/3 · Đây là lịch tuần của một giáo viên trên LMS công ty. Mỗi ô là 30 phút.": "Step 1/3 · This is one teacher weekly calendar on the company LMS. Each cell is 30 minutes.",
     "Bước 2/3 · Mình bấm vào vài ô để đổi trạng thái: trống, mở lịch, phụ huynh chỉ định hoặc học linh hoạt.": "Step 2/3 · We click a few cells to change their status: empty, open, parent-requested or flexible.",
     "Bước 3/3 · Công cụ tự động đọc đúng dữ liệu này. Bạn có thể bấm tiếp các ô khác, hoặc chọn giáo viên và tuần khác.": "Step 3/3 · The automation tool reads exactly this data. Keep clicking cells, or pick another teacher and week.",
     "Bước 1/3 · Ghi nhận ca hủy: bạn đóng vai nhân viên vận hành và chuẩn bị ghi nhận một ca hủy do học viên.": "Step 1/3 · Record cancellations: you play an operations staff member recording a cancellation made by a student.",
     "Bước 2/3 · Ca hủy đã được ghi nhận và xuất hiện ở bảng bên dưới.": "Step 2/3 · The cancellation is recorded and appears in the table below.",
-    "Bước 3/3 · Nếu công cụ tự động đang bật theo dõi, nó sẽ thấy ca này và gán giáo viên dạy thay trong chưa tới 1 giây. Thử loại Nhân viên hủy giả dạng để xem công cụ chặn.": "Step 3/3 · If the automation tool is tracking, it sees this case and assigns a substitute teacher in under 1 second. Try the disguised staff cancel to see the tool block it.",
+    "Bước 3/3 · Nếu công cụ tự động đang bật theo dõi, nó sẽ thấy ca này và gán giáo viên dạy thay trong chưa tới 1 giây. Thử loại Nhân viên hủy nhưng ghi lý do học viên để xem công cụ chặn.": "Step 3/3 · If the automation tool is tracking, it sees this case and assigns a substitute teacher in under 1 second. Try the disguised staff cancel to see the tool block it.",
     "Bước 1/2 · Mỗi dòng là hồ sơ của một học viên học linh hoạt và giáo viên đang gắn trong hồ sơ.": "Step 1/2 · Each row is the profile of a flexible-learning student and the teacher attached to it.",
     "Bước 2/2 · Cột Nguồn cài đặt cho biết hệ thống tự xếp (có thể lấy ca) hay nhân viên đặt (cần kiểm tra kỹ).": "Step 2/2 · The Source column shows whether the system arranged it (the slot can be taken) or staff set it (check carefully).",
     "■ Dừng demo": "■ Stop demo",
@@ -3824,6 +3805,27 @@ I18N_SCRIPT = r"""<script>
     "Tự động gán giáo viên dạy thay khi lớp bị hủy": "Auto-assign a substitute teacher when a class is cancelled",
     "Công cụ theo dõi các ca hủy sát giờ và gán giáo viên dạy thay ngay lập tức. Hãy bật theo dõi, rồi chọn một tình huống bên dưới để xem công cụ xử lý.": "The tool watches for last-minute cancellations and assigns a substitute teacher right away. Start tracking, then pick a scenario below to see how it reacts.",
     "▶ Bật theo dõi": "▶ Start tracking",
+    "🛡️ Hệ thống tự hủy lớp → công cụ bỏ qua": "🛡️ The system cancels the class → tool skips it",
+    "Người hủy là học viên": "Cancelled by a student",
+    "→ NHẬN.": "→ ACCEPT.",
+    "Người hủy là nhân viên, giáo viên hoặc hệ thống": "Cancelled by staff, a teacher or the system",
+    "→ KHÔNG NHẬN, dù lý do hiển thị ghi gì.": "→ NOT ACCEPTED, whatever the displayed reason says.",
+    "Người thực hiện hủy": "Cancelled by",
+    "Quyết định": "Decision",
+    "NHẬN": "ACCEPTED",
+    "Học viên": "Student",
+    "Nhân viên": "Staff",
+    "Giáo viên": "Teacher",
+    "Chưa rõ": "Unknown",
+    "HỢP LỆ": "ELIGIBLE",
+    "KHÔNG HỢP LỆ": "NOT ELIGIBLE",
+    "Bước 2/4 · Khi có ca hủy, công cụ kiểm tra ai là người thực hiện hủy, chỉ nhận ca do học viên hủy, rồi gán giáo viên dạy thay.": "Step 2/4 · When a class is cancelled, the tool checks who made the cancellation, accepts only those made by students, then assigns a substitute teacher.",
+    "Loại hủy (lý do hiển thị / người thực hiện)": "Cancellation type (displayed reason / made by)",
+    "✅ Học viên hủy sát giờ": "✅ Student cancels at short notice",
+    "🛡️ Nhân viên hủy nhưng ghi lý do \"học viên\"": "🛡️ Staff cancels but the reason says \"student\"",
+    "🛡️ Giáo viên hủy": "🛡️ Teacher cancels",
+    "🛡️ Hệ thống tự hủy": "🛡️ The system cancels",
+    "⚡ Học viên hủy nhưng giáo viên đã bị người khác gán trước": "⚡ Student cancels but someone else assigns the teacher first",
     "■ Dừng theo dõi": "■ Stop tracking",
     "🎬 Tự động tạo ca hủy: TẮT": "🎬 Auto-create cancellations: OFF",
     "🎬 Tự động tạo ca hủy: ĐANG BẬT": "🎬 Auto-create cancellations: ON",
@@ -3832,12 +3834,10 @@ I18N_SCRIPT = r"""<script>
     "🎬 Tự động tạo ca hủy: máy tự phát sinh một ca hủy mới vài giây một lần, bạn khỏi phải bấm.": "🎬 Auto-create cancellations: a new cancellation appears every few seconds, so you do not have to click.",
     "■ Dừng theo dõi: tắt công cụ.": "■ Stop tracking: turns the tool off.",
     "✅ Học viên hủy sát giờ → công cụ nhận ca": "✅ Student cancels → tool accepts the case",
-    "✅ Học viên hủy (tính 50%) → công cụ nhận ca": "✅ Student cancels (50% rate) → tool accepts the case",
     "🛡️ Nhân viên hủy nhưng hiện là học viên hủy → công cụ chặn": "🛡️ Staff cancels but it looks like a student cancel → tool blocks it",
     "🛡️ Giáo viên hủy → công cụ bỏ qua": "🛡️ Teacher cancels → tool skips it",
-    "🛡️ Ca hủy không được tính bù → công cụ bỏ qua": "🛡️ Cancellation with no compensation → tool skips it",
     "⚡ Giáo viên bị người khác gán trước": "⚡ Someone else grabs the teacher first",
-    "😡 Nhân viên gỡ giáo viên vừa gán → công cụ theo dõi lại": "😡 Staff removes the assigned teacher → tool tracks it again",
+    "↩️ Nhân viên gỡ giáo viên vừa gán → công cụ theo dõi lại": "↩️ Staff removes the assigned teacher → tool tracks it again",
     "➕ Thêm một lớp mới cần giáo viên": "➕ Add a new class that needs a teacher",
     "Thử một tình huống:": "Try a scenario:",
     "Các lớp công cụ đang theo dõi": "Classes the tool is tracking",
@@ -3845,7 +3845,6 @@ I18N_SCRIPT = r"""<script>
     "Các ca hủy mới nhất và quyết định của công cụ": "Latest cancellations and the tool decisions",
     "Quy tắc:": "Rule:",
     "→ NHẬN (học viên hủy thật) ·": "→ ACCEPT (genuine student cancellation) ·",
-    "Income > 0 và Revenue = 0": "Income > 0 and Revenue = 0",
     "→ CHẶN (nhân viên hủy).": "→ BLOCK (cancelled by staff).",
     "Nhật ký hoạt động trực tiếp": "Live activity log",
     "Từng bước công cụ thực hiện, cập nhật theo thời gian thực.": "Every step the tool takes, updated in real time.",
@@ -3868,14 +3867,12 @@ I18N_SCRIPT = r"""<script>
     "2 · Tìm giáo viên cố định nhiều tuần": "2 · Fixed multi-week teacher search",
     "3 · Dữ liệu giả lập & điều tốc": "3 · Mock data & throttling",
     "Bước 1/4 · Công cụ đang theo dõi danh sách ca hủy và lịch trống của giáo viên theo thời gian thực.": "Step 1/4 · The tool is watching the cancelled-class list and teacher availability in real time.",
-    "Bước 2/4 · Khi có ca hủy, công cụ kiểm tra Revenue và Income để chỉ nhận ca do học viên hủy thật, rồi gán giáo viên dạy thay.": "Step 2/4 · When a class is cancelled, the tool checks Revenue and Income to accept only genuine student cancellations, then assigns a substitute teacher.",
     "Bước 3/4 · Giờ cao điểm hệ thống quá tải (HTTP 429)? Công cụ tự giảm tốc độ truy vấn để không làm nghẽn hệ thống.": "Step 3/4 · System overloaded at peak hour (HTTP 429)? The tool slows its own requests so it does not clog the system.",
     "Bước 4/4 · Xong! Bạn có thể tự bấm thử các nút trên màn hình, hoặc sang tab Tìm giáo viên cố định nhiều tuần.": "Step 4/4 · Done! Try the buttons on screen yourself, or switch to the Fixed multi-week teacher search tab.",
     "Môi trường giả lập để xem các công cụ vận hành chạy thử · Toàn bộ là dữ liệu mẫu, không dùng dữ liệu của công ty": "A sandbox to watch the operations tools in action · All data is sample data, no company data is used",
     "⚡ Giả lập 429 (8s)": "⚡ Simulate 429 (8s)",
     "↻ Tạo dữ liệu mới": "↻ New Seed Data",
     "1 · Tìm Giáo Viên Cố Định": "1 · Fixed Teacher Finder",
-    "2 · Radar Săn Ca Bù Rate (Live)": "2 · Comp-Rate Slot Radar (Live)",
     "3 · Mock Dashboard & Điều Tốc": "3 · Mock Dashboard & Throttling",
 
     // --- Tab 1: Fixed Teacher Finder ---
@@ -3921,7 +3918,6 @@ I18N_SCRIPT = r"""<script>
     "Kết quả quét giáo viên cố định": "Fixed Teacher Scan Results",
     "Đã tick sẵn khung giờ mẫu (T2 19:00 & T5 19:00). Bấm \"Bắt đầu tìm giáo viên\" để chạy thử — bạn có thể bấm \"Giả lập Server 429\" ở góc trên trong lúc đang quét để xem bộ điều tốc tự xử lý!": "Sample slots (Mon 19:00 & Thu 19:00) are pre-selected. Click \"Start Teacher Scan\" to run — try clicking \"Simulate 429\" mid-scan to watch adaptive throttling react live!",
     "Mỗi dòng kết quả có thể bấm mở chi tiết từng tuần quá khứ/tương lai, xem cảnh báo": "Click any teacher row to inspect past/future weekly slots, view",
-    "Hide (Hệ thống vs Ops)": "Hide (System vs Ops)",
     "và xuất file CSV.": "warnings, and export CSV.",
     "Nhật ký điều tốc thích ứng (Adaptive Controller)": "Adaptive Rate Limiter Log",
     "Các ngày sẽ quét:": "Dates to scan:",
@@ -3948,17 +3944,11 @@ I18N_SCRIPT = r"""<script>
     "Không có bản ghi ưu tiên.": "No priority records found.",
 
     // --- Tab 2: History-First Radar ---
-    "Radar Săn Ca Bù Rate (History-First + JSON Radar song song)": "Comp-Rate Slot Radar (History-First + Parallel JSON Radar)",
-    "Bật Radar rồi bấm các nút kịch bản bên dưới (hoặc bật Auto-Sim) để xem tool phân loại Revenue/Income và bắn POST gán thẳng trong thời gian thực.": "Start Radar then trigger scenarios below (or enable Auto-Sim) to watch real-time Revenue/Income filtering and instant POST auto-assignment.",
     "▶ Bật Radar": "▶ Start Radar",
     "■ Dừng Radar": "■ Stop Radar",
     "🎬 Auto-Sim: TẮT": "🎬 Auto-Sim: OFF",
     "🎬 Auto-Sim: ĐANG CHẠY": "🎬 Auto-Sim: ON",
     "Bắn sự kiện mô phỏng:": "Trigger Simulated Event:",
-    "✅ HV hủy (100% Comp · Rev>0)": "✅ Student Cancel (100% Comp · Rev>0)",
-    "✅ HV hủy (50% Comp · Rev>0, Inc=0)": "✅ Student Cancel (50% Comp · Rev>0, Inc=0)",
-    "🛡️ Nhân viên hủy giả dạng \"HV hủy\" (Rev=0, Inc>0)": "🛡️ Disguised Ops Cancel (Rev=0, Inc>0)",
-    "🛡️ GV hủy / No Comp": "🛡️ Teacher Cancel / No Comp",
     "⚡ Đua tốc độ (GV bị tranh)": "⚡ Race Condition (Slot Taken)",
     "😡 Ops gỡ GV vừa gán": "😡 Ops Unassigns Teacher",
     "➕ Thêm Booking mới": "➕ Add New Booking",
@@ -3982,7 +3972,6 @@ I18N_SCRIPT = r"""<script>
     "GV & Giờ": "Teacher & Slot",
     "Trạng thái hiển thị": "Displayed Status",
     "Phán quyết": "Verdict",
-    "BẮT (HV HỦY)": "CATCH (STUDENT)",
     "CHẶN": "BLOCKED",
     "CHỜ": "PENDING",
     "Luồng log thời gian thực giống hệt phiên bản console chạy thực tế.": "Real-time execution log mirroring the production console engine.",
@@ -4017,7 +4006,6 @@ I18N_SCRIPT = r"""<script>
     "🤖 Mở automation tool": "🤖 Open automation tool",
     "📅 Lịch tuần Giáo viên (Click sửa trực tiếp)": "📅 Teacher Weekly Calendar (Click to Edit)",
     "📋 Bàn Ops: Booking & Hủy ca": "📋 Ops Desk: Bookings & Cancels",
-    "🎯 Hồ sơ Ưu tiên HV (Hide)": "🎯 Student Priority Profiles (Hide)",
     "Quản lý Lịch rảnh & Booking theo tuần của Giáo viên": "Teacher Weekly Availability & Bookings",
     "Tìm nhanh GV": "Search Teacher",
     "Tên hoặc ID...": "Name or ID...",
@@ -4037,15 +4025,9 @@ I18N_SCRIPT = r"""<script>
     "Đang tải lịch tuần...": "Loading weekly schedule...",
     "Mở": "Open",
     "Thường": "Reg",
-    "Ghi nhận ca hủy trên LMS (Tạo nguồn Bù Rate)": "Record LMS Cancellation (Feed Comp-Rate Pool)",
     "Thao tác như nhân viên vận hành/Hệ thống hủy lớp — nếu Radar ở bên phải đang bật, nó sẽ tự quét thấy ca mới trong <0.5s.": "Simulate an Ops/System cancellation — if Radar on the right is active, it detects the event in <0.5s.",
     "Giáo viên bị hủy": "Affected Teacher",
     "Ngẫu nhiên (GV Việt Nam)": "Random (Vietnamese Teacher)",
-    "Loại hủy (Revenue vs Income)": "Cancellation Type (Revenue vs Income)",
-    "✅ Học viên hủy · 100% Comp (Rev > 0, Inc > 0)": "✅ Student Cancel · 100% Comp (Rev > 0, Inc > 0)",
-    "✅ Học viên hủy · 50% Comp (Rev > 0, Inc = 0)": "✅ Student Cancel · 50% Comp (Rev > 0, Inc = 0)",
-    "🛡️ Nhân viên hủy giả dạng \"HV hủy\" (Rev = 0, Inc > 0)": "🛡️ Disguised Ops Cancel (Rev = 0, Inc > 0)",
-    "🛡️ Giáo viên hủy (No Comp · Rev = 0)": "🛡️ Teacher Cancel (No Comp · Rev = 0)",
     "⚡ HV hủy nhưng GV bị tranh mất (Race Condition)": "⚡ Student Cancel + Race Loss",
     "⚡ Ghi nhận ca hủy": "⚡ Record Cancellation",
     "Tạo Booking cần tìm GV (Hôm nay)": "Create Open Booking (Today)",
@@ -4070,9 +4052,6 @@ I18N_SCRIPT = r"""<script>
     "Giáo viên & Giờ": "Teacher & Slot",
     "Lý do hiển thị": "Displayed Reason",
     "Phân loại": "Classification",
-    "HỢP LỆ (SUB COVER)": "ELIGIBLE (COMP-RATE)",
-    "KHÔNG SUB COVER": "INELIGIBLE",
-    "Hồ sơ Thời gian học Ưu tiên (Chế độ Hide)": "Student Priority Schedule Profiles (Hide Mode)",
     "Lọc theo Mã HV hoặc Tên GV": "Filter by Student Code or Teacher",
     "vd: HV50001 hoặc Nguyễn...": "e.g. HV50001 or Nguyen...",
     "Mã HV": "Student",
@@ -4085,6 +4064,21 @@ I18N_SCRIPT = r"""<script>
   };
 
   const RULES = [
+    [/Bắt đầu theo dõi \(hai luồng quét song song trên Mock Server\)/g, "Tracking started (two scanning threads on the mock server)"],
+    [/Đã nạp ca hủy trước đó \((\d+) ca hủy lịch sử\)/g, "Loaded $1 earlier cancellations"],
+    [/Nạp giờ/g, "Loaded slot"],
+    [/ & form CSRF nóng/g, " and its assignment form"],
+    [/KIỂM TRA CA HỦY\] CHẶN/g, "CANCELLATION CHECK] BLOCKED"],
+    [/GÁN THÀNH CÔNG/g, "ASSIGNED"],
+    [/Phát hiện/g, "Found"],
+    [/gửi lệnh gán vào/g, "sending the assignment to"],
+    [/ca hủy #/g, "cancellation #"],
+    [/Giáo viên đang bận \/ vừa được process khác gán trước 0\.04s/g, "the teacher was just assigned elsewhere"],
+    [/Nhân viên đã GỠ GV/g, "Staff REMOVED teacher"],
+    [/Cấm tạm GV 45s & đưa booking quay lại WATCHING/g, "Teacher on hold for 45s, class is tracked again"],
+    [/Đã dừng theo dõi/g, "Tracking stopped"],
+    [/HOÀN TẤT! GV (.+?) đã ổn định, ngừng theo dõi/g, "DONE! Teacher $1 is confirmed, tracking ended"],
+    [/Xác nhận hệ thống đang giữ GV/g, "The system confirms teacher"],
     [/Mỗi buổi học chiếm (\d+) ô 30 phút liên tiếp \((\d+) phút\)\./g, "Each lesson uses $1 consecutive 30-min slots ($2 mins)."],
     [/(\d+) requests gần nhất vào \/mock\//g, "$1 recent requests to /mock/"],
     [/0 requests vào \/mock\//g, "0 requests to /mock/"],
@@ -4120,10 +4114,15 @@ I18N_SCRIPT = r"""<script>
     [/tạm dừng (\d+)s/g, "pause $1s"],
     [/Hủy do học viên/g, "Cancelled by Student"],
     [/Hủy do giáo viên/g, "Cancelled by Teacher"],
+    [/Hủy do hệ thống/g, "Cancelled by System"],
+    [/người hủy khớp lý do hiển thị/g, "matches the displayed reason"],
+    [/lý do hiển thị ghi học viên/g, "the displayed reason says student"],
+    [/HỌC VIÊN HỦY/g, "STUDENT CANCEL"],
+    [/GIÁO VIÊN HỦY/g, "TEACHER CANCEL"],
+    [/HỆ THỐNG HỦY/g, "SYSTEM CANCEL"],
+    [/CHƯA RÕ NGƯỜI HỦY/g, "CANCELLED BY UNKNOWN"],
     [/HV HỦY/g, "STUDENT CANCEL"],
     [/NHÂN VIÊN HỦY/g, "STAFF CANCEL"],
-    [/CHƯA CÓ REVENUE/g, "NO REVENUE YET"],
-    [/không bù rate/g, "no comp-rate"],
     [/không phải học viên hủy/g, "not student-cancelled"],
     [/Phụ huynh chỉ định GV/g, "Parent-requested teacher"],
     [/HV học linh hoạt - cần kiểm tra hồ sơ/g, "Flexible-learning student - check profile"],
@@ -4492,7 +4491,7 @@ class AppHandler(BaseHTTPRequestHandler):
             RADAR.set_auto_sim(bool(data.get("enabled")))
             return self._send_json({"ok": True})
         if p == "/api/radar/inject":
-            return self._send_json(MOCK.inject_scenario(data.get("scenario", "student_100"), data.get("slot")))
+            return self._send_json(MOCK.inject_scenario(data.get("scenario", "student_cancel"), data.get("slot")))
         if p == "/api/mock/overload":
             MOCK.trigger_overload(int(data.get("seconds", 8)))
             return self._send_json({"ok": True})
@@ -4547,17 +4546,17 @@ def run_cli_demo(port):
         hide_note = f" | Học linh hoạt: {x['warn'][0]['txt']}" if x["warn"] else ""
         print(f"    - [{x['id']}] {x['name']:<22} | {x['nat']:<11} | điểm {x['score']} | phủ {x['n']}/{r['total']} | quá khứ {x['past']}{hide_note}")
 
-    print("\n[2/2] RADAR SĂN CA SUB COVER — Bắn 4 kịch bản thực tế trên Mock Server")
+    print("\n[2/2] GÁN GIÁO VIÊN DẠY THAY — Chạy 4 tình huống trên Mock Server")
     RADAR.start(auto_sim=False)
     time.sleep(0.6)
-    for sc in ("ops_fake", "student_100", "student_50", "race_loss"):
+    for sc in ("staff_mislabeled", "student_cancel", "teacher_cancel", "race_loss"):
         MOCK.inject_scenario(sc)
         time.sleep(0.8)
     RADAR.stop()
     for lg in reversed(list(RADAR.logs)[:14]):
         print(f"    [{lg['time']}] {lg['msg']}")
     st = RADAR.stats
-    print(f"\n    Tổng kết Radar: Gán thành công={st['assign_ok']} | Chặn Ops hủy={st['blocked_ops']} | Thua đua={st['race_lost']}")
+    print(f"\n    Tổng kết Radar: Gán thành công={st['assign_ok']} | Chặn ca nhân viên hủy={st['blocked_ops']} | Thua đua={st['race_lost']}")
     print("=" * 76)
     srv.shutdown()
 
